@@ -1,6 +1,6 @@
 # Recipe: funk clean (Chic / Prince rhythm chank)
 # Settings are in real units, keyed by API param name (label in comments where it differs).
-# Nothing here has been tried by ear yet (tested: false). Rate what you try with `headrush rate`.
+# Tried by ear once (see trials below). Rate what you try with `headrush rate`.
 
 name: funk-clean
 title: Funk clean - bright, tight, compressed chank
@@ -103,4 +103,11 @@ variations:
       transient through), Release 100 ms, Gain about +6 dB. (general)
 
 sources: [gw-le-freak, gw-lets-go-crazy, hr-models, hr-manual, mutron-iii]   # see knowledge/blocks.yaml
-tested: false
+tested: true
+trials:
+  - date: 2026-11-27
+    how: "`headrush try funk-clean` on the loaded rig Funk Clean 64, base recipe, no variation. All settings read back exactly."
+    verdict: disliked
+    notes: >-
+      The user didn't like the sound. No details yet (which pickup, what was wrong), so no change to
+      the recipe. Next time, ask what is off (too thin, too dull, too compressed, the room?) and tweak one block at a time.

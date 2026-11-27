@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-from .decode import _denorm, summarise_block
+from .decode import _denorm, bpm, summarise_block
 
 ROOT = Path(__file__).resolve().parents[2]
 BLOCKS_FILE = ROOT / "knowledge" / "blocks.yaml"
@@ -182,35 +182,10 @@ def load_recipe(name: str) -> dict:
     return yaml.safe_load((RECIPES_DIR / f"{key}.yaml").read_text())
 
 
-_NUM = re.compile(r"^\s*([+-]?\d+(?:\.\d+)?)\s*(?::\s*1)?\s*([a-zA-Z%]*)\s*$")
-
-
-def check_setting(param: str, value, schema: dict | None) -> str | None:
-    """Return a problem description, or None when the value fits the schema."""
-    if schema is None:
-        return f"{param}: not in the block schema"
-    xo = schema.get("x-options") or {}
-    if strings := xo.get("strings"):
-        if str(value) not in strings:
-            return f"{param}: {value!r} not one of {', '.join(strings)}"
-        return None
-    if schema.get("type") == "boolean":
-        if not isinstance(value, bool) and str(value).lower() not in ("on", "off"):
-            return f"{param}: {value!r} should be on/off"
-        return None
-    if "minimum" not in schema:
-        return None
-    m = _NUM.match(str(value))
-    if not m:
-        return f"{param}: can't read {value!r} as a number"
-    v = float(m.group(1))
-    lo, hi = sorted((schema["minimum"], schema["maximum"]))
-    if not lo - 1e-6 <= v <= hi + 1e-6:
-        return f"{param}: {value} outside {lo:g}..{hi:g}"
-    return None
-
-
 def check_recipe(recipe: dict, block_meta: dict) -> list[str]:
+    """Problems that would stop `headrush try` (same encoder as the real write)."""
+    from .encode import encode_settings
+
     problems = []
     for step in recipe.get("chain", []):
         block = step["block"]
@@ -218,10 +193,10 @@ def check_recipe(recipe: dict, block_meta: dict) -> list[str]:
         if meta is None:
             problems.append(f"{block}: no schema in the catalogue (block name wrong?)")
             continue
-        props = meta.get("properties", {})
-        for param, value in (step.get("settings") or {}).items():
-            if (p := check_setting(param, value, props.get(param))) is not None:
-                problems.append(f"{block}.{p}")
+        _, errors = encode_settings(
+            step.get("settings") or {}, meta.get("properties", {})
+        )
+        problems += [f"{block}.{e}" for e in errors]
     return problems
 
 
@@ -255,6 +230,10 @@ def format_recipe(name: str) -> str:
     )
     problems = check_recipe(r, load_block_meta())
     out.append(f"tested: {r.get('tested', False)}")
+    for t in r.get("trials") or []:
+        out.append(
+            f"  trial {t.get('date')}: {t.get('verdict')}. {t.get('notes', '').strip()}"
+        )
     if problems:
         out.append("\nSchema check FAILED:")
         out += [f"  ! {p}" for p in problems]
@@ -279,9 +258,10 @@ def make_rating(
     if not 1 <= score <= 5:
         raise ValueError("score must be 1..5")
     summary = []
+    tempo = bpm(snapshot.get("rig", {}))
     for b in snapshot["blocks"]:
         on = "ON " if b["params"].get("On", True) else "off"
-        args = ", ".join(summarise_block(b, block_meta.get(b["block"], {})))
+        args = ", ".join(summarise_block(b, block_meta.get(b["block"], {}), tempo))
         summary.append(f"{b['slot']:>2} {on} {b['block']}: {args}")
     return {
         "at": datetime.now(UTC).isoformat(timespec="seconds"),

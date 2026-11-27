@@ -10,3 +10,7 @@ wheels/
 .venv
 .venv/
 __pycache__/
+
+# in-flight experiment session (archived copies go to data/sessions/)
+data/session.json
+data/session.tmp

@@ -21,11 +21,15 @@ each block does, and feedback from the user's ears.
 - `data/log.jsonl` with a CLI to rate a tried tone: full settings snapshot, score 1–5, free-text notes, tags.
 - Lookup helpers: `headrush block <name>` shows the reference and schema; `headrush recipe <name>` shows a recipe.
 
-## Step 2: Safe editing in real units
-- Encoder (the inverse of `decode`): `set_param(block, "Drive", "60 %")`, enums by name, synced values like `1/8`.
-- `Session`: snapshot, experiment, undo/restore; never saves unless asked, and saving always uses `saveRigAs`.
-- Read and write footswitch / expression-pedal assignments (`FootSwitch`, `Pedal1/2`), and include them in scan and rebuild.
-- Fix the negative synced-delay decoding and the tempo display; WebSocket reconnect.
+## Step 2: Safe editing in real units (in progress, started 2026-11-27)
+- [x] Encoder (the inverse of `decode`): `tweak <block> Drive="60 %"`, enums by name, synced values like `1/8`.
+- [x] `Session`: snapshot, `try <recipe>` with read-back check, `tweak`, undo/restore, `save-as` (new free name only).
+  First real run 2026-11-27: `try funk-clean` on Funk Clean 64 read back exactly, with no other differences from the target.
+- [x] Fix the negative synced-delay decoding and the tempo display.
+- [x] First real `try` on the pedal: the Amp `Type` change didn't override the knobs written after it. `undo`/`restore` not yet run on the pedal.
+- [ ] Trial log: funk-clean disliked on 2026-11-27, with no details yet. Get specifics and tweak by ear, one block at a time.
+- [ ] Read and write footswitch / expression-pedal assignments (`FootSwitch`, `Pedal1/2`), and include them in scan and rebuild.
+- [ ] WebSocket reconnect.
 
 ## Step 3: MCP server
 - Expose the tools to Claude: state, catalogue search, block/recipe lookup, `try_recipe`, `tweak`, A/B, snapshot/restore, `rate`, `save_as`.

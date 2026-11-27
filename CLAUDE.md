@@ -7,13 +7,23 @@ The API is undocumented; everything here was reverse-engineered from the web UI 
 ## Commands
 - `uv run headrush status | pair | rig | tree [--paths] | get <path> | meta <path> | set <path> k=v | call <path> <method> [args] | watch | scan`
 - `uv run headrush block [name] [--models] | recipe [name] | rate <1-5> [-n notes] [-t tag]... [-r recipe] | log [-n N] [-v]`
+- Session (writes to the pedal; each one asks `[y/N]` on a TTY, refuses without `--yes` when not on a TTY):
+  `snapshot | session [--end] | try <recipe> [--dry-run] | tweak <block> Param=value... | undo [--force] | restore [--reload|--rebuild] [--force] | save-as <new name>`.
+  `try --dry-run` only reads. Claude: always run it first, show the plan, and get the user's OK before `--yes`.
 - `uv run ruff check src && uv run ruff format src` (strict rules: no blind `except` without `# noqa: BLE001`, use `datetime.UTC`)
 
 ## Code map
 - `src/headrush/client.py`: `HeadRush` REST client, pairing, session cookie persisted in `~/.config/headrush/session.json`
 - `src/headrush/catalogue.py`: `scan()` loads every rig in turn and writes `data/catalogue.json` and `data/rigs.md`
 - `src/headrush/decode.py`: converts normalised 0..1 values to real units (ports the UI's `normalizeAlgo` curves)
-- `src/headrush/rebuild.py`: `apply_entry()` rebuilds a catalogued rig onto the loaded buffer; `diff_loaded()` verifies it
+- `src/headrush/encode.py`: real units to normalised values (inverse curves, units like `4.8k`/`350ms`/`6:1`, enums by name).
+  `encode_settings()` handles synced params: `Delay=1/8` sets `Sync` on plus `Delay_Synced`; `Delay=350 ms` turns sync off
+- `src/headrush/rebuild.py`: `apply_entry()` rebuilds a catalogued rig onto the loaded buffer (enum/model params are written first,
+  in their own PUT); `diff_states()`/`block_changes()` compare two `read_loaded_rig()` states
+- `src/headrush/session.py`: `Session` stored in `data/session.json` (snapshot plus full before/after state per step, archived to
+  `data/sessions/` on `--end`). Refuses to write if another rig is loaded. `undo`/`restore` refuse if the pedal changed since the last step.
+  `try` replaces the chain with the recipe's blocks (serial), resets each block to its schema defaults, then applies the settings and reads them back.
+  `restore` reloads the rig when the snapshot was clean (this also restores footswitch assignments) and rebuilds it otherwise
 - `src/headrush/knowledge.py`: block reference, recipes (with schema check of settings), rating log
 - `knowledge/blocks.yaml`: hand-written reference for the 101 catalogued block types. `inspired_by` is copied verbatim from the
   official headrushfx.com Models tab and left blank when no source names it. Sweet spots marked `(general)` are unsourced judgement.
@@ -55,6 +65,8 @@ The API is undocumented; everything here was reverse-engineered from the web UI 
 
 ## Known gaps
 - Footswitch and expression-pedal assignments are not captured by `scan` or `rebuild`.
-- Synced delay times sometimes decode as negative ms (`Delay` when `Sync=on`); the `*_Synced` value is the one the pedal uses.
-- Rig `Tempo` is still shown as a raw value.
+- When a param is tempo-synced, the device stores `-1.0` in the free param (`Delay`, `Rate`...). Decoding shows the `*_Synced` note
+  value instead. The ms/Hz figure next to it uses the rig `Tempo` (linear 30..240 BPM), which may not be the tempo in use when
+  `TempoFromMaster` is on (read here as "global"; that mapping is a guess).
+- `try` verified on the real pedal (2026-11-27). `tweak`, `undo` and `restore` have only been tested against a fake device.
 - Changing a value via the API doesn't mark the rig `dirty`, but changing the chain does.

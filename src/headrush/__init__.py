@@ -8,6 +8,7 @@ import json
 import sys
 
 from .client import DEFAULT_HOST, HeadRush, NotPaired
+from .session import Aborted, SessionError
 
 __all__ = ["HeadRush", "main"]
 
@@ -28,6 +29,53 @@ async def _watch(hr: HeadRush, filt: str | None) -> None:
             if filt and filt not in msg:
                 continue
             print(msg, flush=True)
+
+
+def _confirm(yes: bool, dry_run: bool = False):
+    def ask(plan: str) -> bool:
+        print(plan)
+        if dry_run:
+            print("(dry run: nothing changed)")
+            return False
+        if yes:
+            return True
+        if not sys.stdin.isatty():
+            print("Not a terminal: re-run with --yes to apply.")
+            return False
+        return input("Apply on the pedal? [y/N] ").strip().lower() in ("y", "yes")
+
+    return ask
+
+
+def _report(res: dict) -> None:
+    if res.get("drift"):
+        print("Note: the pedal changed outside this session since the last step:")
+        print("  " + "\n  ".join(res["drift"][:12]))
+    for line in res.get("lines", []):
+        print(line)
+    if res.get("problems"):
+        print("VERIFY FAILED:")
+        print("  " + "\n  ".join(res["problems"]))
+    elif "problems" in res:
+        print("Verified: the pedal reads back what was written.")
+    if res.get("others"):
+        print(f"Other differences from the target ({len(res['others'])}):")
+        print("  " + "\n  ".join(res["others"][:20]))
+
+
+def _show_session(s) -> None:
+    if not s.active:
+        print("no session (start one with `headrush snapshot`, or `try` starts one)")
+        return
+    d = s.data
+    dirty = " (had unsaved edits)" if d["rig"]["dirty"] else ""
+    print(f"Session on {d['rig']['name']!r}{dirty}, started {d['started_at']}")
+    blocks = " > ".join(b["block"] for b in d["snapshot"]["blocks"])
+    print(f"  snapshot chain: {blocks}")
+    for i, st in enumerate(d["steps"], 1):
+        print(f"  {i}. {st['at']}  {st['label']}")
+    if not d["steps"]:
+        print("  (no changes yet)")
 
 
 def main() -> None:
@@ -68,6 +116,41 @@ def main() -> None:
     s.add_argument("-n", "--notes", default="")
     s.add_argument("-t", "--tag", action="append", default=[], help="repeatable")
     s.add_argument("-r", "--recipe", help="recipe this tone was built from")
+    s = sub.add_parser("snapshot", help="start a session: snapshot the loaded rig")
+    s = sub.add_parser("session", help="show the session (or close it with --end)")
+    s.add_argument("--end", action="store_true", help="close and archive the session")
+    s = sub.add_parser(
+        "tweak", help='set real units: tweak "Gray Comp" Sustain="60 %%"'
+    )
+    s.add_argument("block")
+    s.add_argument("kv", nargs="+", metavar="PARAM=VALUE")
+    s.add_argument(
+        "-y", "--yes", action="store_true", help="don't ask for confirmation"
+    )
+    s = sub.add_parser("try", help="apply a recipe onto the loaded rig and verify it")
+    s.add_argument("name")
+    s.add_argument(
+        "-y", "--yes", action="store_true", help="don't ask for confirmation"
+    )
+    s.add_argument(
+        "--dry-run", action="store_true", help="show the plan, change nothing"
+    )
+    s = sub.add_parser("undo", help="revert the last session step")
+    s.add_argument("-y", "--yes", action="store_true")
+    s.add_argument("--force", action="store_true", help="even if the pedal changed")
+    s = sub.add_parser("restore", help="back to the session snapshot")
+    s.add_argument("-y", "--yes", action="store_true")
+    s.add_argument("--force", action="store_true", help="even if the pedal changed")
+    g = s.add_mutually_exclusive_group()
+    g.add_argument("--reload", action="store_true", help="reload the rig from memory")
+    g.add_argument(
+        "--rebuild", action="store_true", help="rebuild it from the snapshot"
+    )
+    s = sub.add_parser(
+        "save-as", help="save the loaded rig as a NEW rig (name must be free)"
+    )
+    s.add_argument("name")
+    s.add_argument("-y", "--yes", action="store_true")
     s = sub.add_parser("log", help="show the rating log")
     s.add_argument("-n", type=int, default=20, help="last N entries")
     s.add_argument("-v", "--verbose", action="store_true", help="show block settings")
@@ -154,12 +237,69 @@ def main() -> None:
                 knowledge.append_log(entry)
                 print(knowledge.format_log([entry], verbose=True))
                 print(f"logged to {knowledge.LOG_FILE}")
+            case "snapshot":
+                from .session import Session
+
+                s = Session(hr)
+                s.start()
+                _show_session(s)
+                print(f"saved to {s.path}")
+            case "session":
+                from .session import Session
+
+                s = Session(hr)
+                if a.end:
+                    dest = s.end()
+                    print(
+                        f"session closed, archived to {dest}" if dest else "no session"
+                    )
+                else:
+                    _show_session(s)
+            case "tweak":
+                from .session import Session
+
+                settings = dict(kv.split("=", 1) for kv in a.kv)
+                _report(Session(hr).tweak(a.block, settings, _confirm(a.yes)))
+            case "try":
+                from .session import Session
+
+                s = Session(hr)
+                _report(s.try_recipe(a.name, _confirm(a.yes, a.dry_run)))
+                print("Rate it: headrush rate <1-5> -r", a.name, "-n '...'")
+                print("Back: headrush undo / headrush restore")
+            case "undo":
+                from .session import Session
+
+                res = Session(hr).undo(_confirm(a.yes), a.force)
+                print(f"undone: {res['label']}")
+                _report({"problems": res["problems"]})
+            case "restore":
+                from .session import Session
+
+                reload = True if a.reload else False if a.rebuild else None
+                res = Session(hr).restore(_confirm(a.yes), reload, a.force)
+                _report({"problems": res["problems"]})
+                if res["dirty"]:
+                    print(
+                        "The pedal still shows the rig as edited (chain changes set that"
+                        " flag). The content matches the snapshot."
+                    )
+                print("Session kept; `headrush session --end` to close it.")
+            case "save-as":
+                from .session import Session
+
+                res = Session(hr).save_as(a.name, _confirm(a.yes))
+                print(f"saveRigAs -> {res['ok']}; loaded now: {res['loaded']!r}")
             case "log":
                 from . import knowledge
 
                 print(knowledge.format_log(knowledge.read_log()[-a.n :], a.verbose))
     except KeyError as e:
         sys.exit(str(e).strip("\"'"))
+    except Aborted as e:
+        print(e)
+    except SessionError as e:
+        sys.exit(str(e))
     except NotPaired as e:
         sys.exit(f"Not paired ({e.info}). Run: uv run headrush pair")
     except KeyboardInterrupt:
