@@ -1,0 +1,118 @@
+# Recipe: 80s pop clean / chorus (The Police, The Smiths)
+# Settings are in real units, keyed by API param name (label in comments where it differs).
+# Nothing here has been tried by ear yet (tested: false). Rate what you try with `headrush rate`.
+
+name: pop-chorus
+title: 80s pop clean - shimmering modulation, single echo
+targets: [Andy Summers / The Police (Walking on the Moon), Johnny Marr / The Smiths]
+guitar: >-
+  Tele, vintage single coils, which matches the reference: Summers used a 1961 Telecaster Custom on Walking on
+  the Moon (gw-walking-moon). The article lists a Gibson humbucker in his bridge position. Your bridge single
+  coil is brighter and thinner, so use the bridge pickup with the amp Treble a little lower, or the neck pickup.
+  Play open, suspended voicings and let them ring.
+
+chain:   # in signal order
+  - block: Gate
+    settings:
+      Threshold: -70 dB
+      Release: 150 ms       # longer than funk so ringing chords decay naturally
+
+  - block: Gray Comp        # Ross-inspired; the reference used an MXR Dyna Comp, which has no HeadRush model
+    why: >-
+      The Dyna Comp "gives consistent body to each note in the chords" (gw-walking-moon). Article settings:
+      Output 6, Sensitivity 6, mapped to roughly 60 % here.
+    settings:
+      Sustain: 60 %
+      Level: 60 %           # set to unity by toggling
+
+  - block: Amp
+    why: >-
+      The reference amp was an early-70s Marshall JMP 1959 Super Lead (gw-walking-moon). Its official HeadRush
+      counterpart is "69 Plexiglas 100W" (Marshall Super Lead Plexi 100W, hr-models). It's kept clean: the article
+      advises low gain and as much volume as stays clean.
+    settings:
+      Type: 69 Plexiglas 100W
+      GainA: 50 %           # label "High Volume" on this model. Article: Volume I at 5, input I (lower)
+      GainB: 0 %            # label "Normal Volume", unused channel
+      Presence: 30 %        # article: 3
+      Bass: 40 %            # article: 4
+      Mid: 30 %             # article: 3
+      Treble: 60 %          # article: 6 (try 50 % on your bridge single coil)
+
+  - block: Cab
+    why: Marshall 4x12 ("speakers unknown" in the article). The 1960A Greenback cab is the obvious pairing.
+    settings:
+      CabType: 4x12 Green 25W
+      MicType: Dyn 57
+      OnAxis: off           # a bit darker; the Plexi with a Tele can be glassy
+      Breakup: 0 %
+
+  - block: AIR Flanger
+    why: >-
+      Summers' Electric Mistress was a flanger "dialed to a chorus-like effect instead of the usual flanging
+      sweep" (gw-walking-moon). HeadRush has no Electric Mistress model. A slow, low-feedback flanger is the
+      closest: watery shimmer rather than jet sweep. Chorus (CE-1 inspired) is the simpler alternative.
+    settings:
+      Sync: off
+      Rate: 0.3 Hz
+      Depth: 45 %
+      Feedback: 15 %
+      Mix: 45 %
+      Width: 80 %
+
+  - block: Tape Echo        # Echoplex EP-3 inspired (hr-models), the same unit as the reference
+    why: >-
+      Article settings: EP-3 at 330 ms, a single repeat, echo volume equal to the dry signal, "a simple
+      rhythmic effect" (gw-walking-moon).
+    settings:
+      Sync: off
+      Delay: 330 ms         # or sync to the song (330 ms is an 1/8 note at about 91 BPM)
+      Feedback: 0 %         # single repeat
+      Mix: 50 %             # equal echo and dry
+      RecordLevel: 40 %
+      Wow: 15 %
+      Hiss: off
+
+  - block: Eleven Reverb
+    settings:
+      Mode: Medium Plate
+      Decay: 35 %
+      Pre-Delay: 25 ms
+      Mix: 15 %
+
+why_it_works: >-
+  80s pop cleans use space and movement rather than gain. Compression evens out arpeggios so every note
+  rings at the same level. Slow modulation adds width and shimmer without detuning the chord. A single
+  echo of equal level turns simple parts into a rhythmic pattern, which is how Summers' parts leave room
+  for the bass and drums (gw-walking-moon: "shimmering textures, inventive suspended chords and restraint").
+
+tele_notes:
+  - The Plexi's Treble at 6 plus a Tele bridge pickup can be very bright. Drop to 45-50 % or switch the Cab mic to Ribbon 121.
+  - If chords sound thin, use the middle position (both pickups) and raise Bass to 50 %.
+
+variations:
+  - name: Smiths jangle (Twin + chorus)
+    change: >-
+      Amp 67 Black Duo (Fender Twin Reverb blackface, hr-models): GainA ("Volume") 40 %, Bright on, Treble 60 %,
+      Mid 60 %, Bass 40 %. Cab 2x12 Black Panel Duo. Replace AIR Flanger with C2 Chorus (Boss CE-2 inspired):
+      Rate 0.8 Hz, Depth 50 %. Spring Reverb Mix 15 % instead of the plate. Drop the Tape Echo or keep it at
+      a low Mix. Middle or neck pickup for arpeggios.
+  - name: How Soon Is Now pulse
+    change: >-
+      Reference: a Fender Twin, vibrato channel, Bright on, Volume 6, Treble 7, Middle 7, Bass 4, Reverb 5.5,
+      Intensity 10, with tremolo layers at about 125 BPM and 375 BPM (gw-how-soon). On the pedal: Amp
+      67 Black Duo with GainA 60 %, Treble 70 %, Mid 70 %, Bass 40 %, Bright on, its built-in Tremolo on,
+      TremDepth 100 %, TremSpeed 6.2 Hz (375 per minute). Add a Tremolo block (Boss TR-2 inspired) after the
+      amp at 2.1 Hz (125 per minute) with a smooth triangle shape, as the article's tone tip suggests. Add
+      Spring Reverb at about 25 % Mix. Treat the result as an experiment: the original was a studio
+      construction with several amps.
+  - name: Jazz Chorus clean
+    change: >-
+      Amp 84 J-120H (Roland Jazz Chorus 120 head, hr-models) with Cab 2x12 Silver Cone (Roland JC-120). A flat,
+      glassy solid-state clean that takes chorus very well. Use Chorus (CE-1 inspired) after it: Rate 0.6 Hz,
+      Depth 50 %, Mix 50 %, stereo out if available.
+  - name: Lush stereo
+    change: Replace AIR Flanger with Multi Chorus, Voices 3, Rate 0.4 Hz, Depth 35 %, Mix 40 %, LoCut 200 Hz.
+
+sources: [gw-walking-moon, gw-how-soon, hr-models]   # see knowledge/blocks.yaml
+tested: false

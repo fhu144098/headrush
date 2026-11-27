@@ -1,0 +1,106 @@
+# Recipe: funk clean (Chic / Prince rhythm chank)
+# Settings are in real units, keyed by API param name (label in comments where it differs).
+# Nothing here has been tried by ear yet (tested: false). Rate what you try with `headrush rate`.
+
+name: funk-clean
+title: Funk clean - bright, tight, compressed chank
+targets: [Nile Rodgers / Chic (Le Freak), Prince / James Brown choppy rhythm]
+guitar: >-
+  Tele, vintage single coils. Nile Rodgers used the neck pickup only on Le Freak (gw-le-freak), so start
+  on the neck. For the Prince/James Brown bite, use the bridge pickup (the MadCat's bridge pickup sits close
+  to the bridge, for "a more aggressive treble bite", gw-lets-go-crazy). Guitar volume and tone at 10 in both references.
+
+chain:   # in signal order
+  - block: Gate
+    why: Single coils hum, and the compressor makes the hum louder. Muted chucks need a quiet floor.
+    settings:
+      Threshold: -65 dB     # raise until the hum between chops goes away, but stop before soft chucks get cut
+      Release: 60 ms
+
+  - block: Gray Comp        # Ross-inspired
+    why: >-
+      Evens out 16th-note strumming so muted chucks and full chords sit at the same level. Le Freak's
+      direct track went through a Neve 33609 compressor (gw-le-freak). The settings for that are unknown.
+    settings:
+      Sustain: 50 %
+      Level: 55 %           # set to unity by toggling the block
+
+  - block: Amp
+    why: >-
+      Le Freak's miked amp was a Fender Deluxe Reverb, Normal channel. Its official counterpart is
+      "64 Black Lux Norm" (hr-models). The article's settings carry straight over (gw-le-freak).
+    settings:
+      Type: 64 Black Lux Norm
+      GainA: 40 %           # label "Volume". Article: Volume 4
+      Treble: 70 %          # article: Treble 7
+      Bass: 50 %            # article: Bass 5
+      Bright: off
+
+  - block: Cab
+    why: The Deluxe's own 1x12 keeps the right speaker voicing for that amp.
+    settings:
+      CabType: 1x12 Black Panel Lux
+      MicType: Dyn 57
+      OnAxis: on            # brighter, more defined (hr-manual)
+      Breakup: 5 %
+
+  - block: Para EQ
+    why: >-
+      Le Freak's main sound was a direct track EQ'd on a Neve 31102. The miked amp sat lower in the mix
+      (gw-le-freak). These bands copy that EQ: low cut, lows trimmed for the bass, top end boosted
+      ("boost frequencies above 4kHz", gw-le-freak).
+    settings:
+      Type1: 12dB           # high-pass. Article: HPF 160 Hz
+      Freq1: 160 Hz
+      Gain2: -6 dB          # article: LF -6 dB at 220 Hz
+      Freq2: 220 Hz
+      Q2: 0.7
+      Gain3: +4 dB          # article: MF +4 dB at 4.8 kHz, Hi Q
+      Freq3: 4800 Hz
+      Q3: 2.0
+      Type4: Shelf          # article: HF +6 dB at 12 kHz
+      Gain4: +6 dB
+      Freq4: 12000 Hz
+
+  - block: Eleven Reverb
+    why: A little room makes it sound like a record. A long tail would blur the gaps that make funk groove.
+    settings:
+      Mode: Studio
+      Decay: 25 %
+      Pre-Delay: 20 ms
+      Mix: 10 %
+
+why_it_works: >-
+  Funk rhythm guitar is percussive: the attack and the silence between chops carry the groove. The
+  chain keeps the amp under breakup, removes low end that clashes with the bass (HPF and the 220 Hz cut),
+  and pushes upper mids/treble so the part cuts through at low volume. That is Rodgers' "clean, bright,
+  articulate" sound. The compressor evens out the level so ghost-note chucks stay audible. The
+  playing matters as much: Guitar World credits "muted-string chucking and chord voicing limited to three
+  strings at most" (gw-le-freak).
+
+tele_notes:
+  - The Tele neck pickup is darker than a Strat neck. If it sounds woolly, raise Treble to 80 % before adding more EQ.
+  - On the bridge pickup, drop Treble to 50-55 % and Gain4 to +2 dB, or it turns ice-picky.
+  - Vintage-output pickups hit the comp less hard. If Gray Comp barely acts, raise Sustain to 60-65 %.
+
+variations:
+  - name: Prince bite
+    change: >-
+      Bridge pickup. Amp 67 Black Duo (Twin Reverb blackface), GainA 35 %, Treble 55 %. Prince's clean was a
+      Mesa/Boogie Mark IIB (gw-lets-go-crazy), which has no clean HeadRush model. A Fender clean is the
+      nearest built-in. Add Octaves (Boss OC-2 inspired) before the amp for the "Let's Go Crazy" sub-octave
+      riffs: the article lists OC-2 Oct 2 at 10, Direct 7, Oct 1 at 6.5, roughly OctaveB 100 %, OctaveA 65 %.
+  - name: Envelope quack
+    change: >-
+      Insert Tron Filter (Mu-Tron III inspired) between Gray Comp and Amp. Mode BP, Reso 45 %, Freq 250 Hz,
+      LFODepth 70 %, Mix 100 %. Pick hard. Lower Gray Comp Sustain to 35 % so the envelope still sees
+      dynamics. Env Filter (DOD FX25 inspired, 2 knobs) is the simpler alternative.
+  - name: Wah chank
+    change: Black Wah (Cry Baby inspired) before the comp, rocked on the expression pedal on the off-beats.
+  - name: Modern squash
+    change: >-
+      Replace Gray Comp with DynIII Comp. Threshold -25 dB, Ratio 4:1, Attack 10-20 ms (lets the pick
+      transient through), Release 100 ms, Gain about +6 dB. (general)
+
+sources: [gw-le-freak, gw-lets-go-crazy, hr-models, hr-manual, mutron-iii]   # see knowledge/blocks.yaml
+tested: false

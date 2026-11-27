@@ -1,0 +1,1863 @@
+# HeadRush Prime block reference.
+#
+# One entry per block type, keyed by the name used in /Evil/API/Blocks.ModuleTypes
+# (the same names as data/catalogue.json -> block_meta). Hand-editable: plain YAML,
+# no anchors. `headrush block <name>` prints an entry together with its live schema.
+#
+# Fields
+#   category     official category on headrushfx.com (Models tab)
+#   role         what the block is for, in a few words
+#   inspired_by  the official "Inspired by" text, verbatim. Leave blank when no source names it.
+#   key_params   the 2-4 controls that matter. `param` is the API property name, `label`
+#                the on-screen name, `range` the full range from the schema, `sweet_spot`
+#                a starting range in real units.
+#   pitfalls     things that go wrong
+#   sources      keys into the `sources` map below
+#   tested       false until a sweet spot has been confirmed by ear and logged in data/log.jsonl
+#
+# Sweet spots marked "(general)" come from general amp/effect practice rather than a
+# HeadRush-specific source. Treat them as starting points; the rating log is the ground truth.
+# Second instances of a block ("Amp 2", "Cab 2", ...) use `same_as:` instead of repeating an entry.
+
+sources:
+  hr-models:
+    title: HeadRush Prime product page, Models tab ("Inspired by" list)
+    url: https://www.headrushfx.com/products/prime/index.html
+    read: 2026-11-27
+  hr-fx-list:
+    title: "HeadRush support: Effect and Control List (Pedalboard/Gigboard/MX5 era)"
+    url: https://support.headrushfx.com/en/support/solutions/articles/69000801099-headrush-effect-and-control-list
+    read: 2026-11-27
+  hr-manual:
+    title: HeadRush Prime User Guide v5.2.0, section 4.4.2 Parameters
+    url: https://cdn.inmusicbrands.com/Software/SGEE/52/HeadRush%20Prime%20-%20User%20Guide%20-%20v5.2.0.pdf
+    read: 2026-11-27
+  schema:
+    title: Block schemas read from the device (data/catalogue.json -> block_meta)
+    url: data/catalogue.json
+  gw-le-freak:
+    title: "Guitar World, Chris Gill, The secrets behind Nile Rodgers' tone on Chic's Le Freak (2020-02-03)"
+    url: https://guitarworld.com/features/the-secrets-behind-nile-rodgers-tone-on-chics-le-freak
+    read: 2026-11-27
+  gw-lets-go-crazy:
+    title: "Guitar World, Chris Gill, The secrets behind Prince's tone on Let's Go Crazy (2020-05-29)"
+    url: https://guitarworld.com/amp/features/the-secrets-behind-princes-tone-on-lets-go-crazy
+    read: 2026-11-27
+  mutron-iii:
+    title: Mu-Tron III page (mu-tron.com, Mike Beigel's company)
+    url: https://mu-tron.com/vintage-musitronics/mu-tron-iii/
+    read: 2026-11-27
+
+  gw-walking-moon:
+    title: "Guitar World, Chris Gill, The secrets behind Andy Summers' guitar tone on The Police's Walking on the Moon (2017-11-27)"
+    url: https://guitarworld.com/gear/tonal-recall-the-police-andy-summers
+    read: 2026-11-27
+  gw-how-soon:
+    title: "Guitar World, Chris Gill, The secrets behind Johnny Marr's tone on The Smiths' How Soon Is Now? (2020-03-25)"
+    url: https://www.guitarworld.com/features/the-secrets-behind-johnny-marrs-tone-on-the-smiths-how-soon-is-now
+    read: 2026-11-27
+  wiki-french-house:
+    title: Wikipedia, French house
+    url: https://en.wikipedia.org/wiki/French_house
+    read: 2026-11-27
+  wiki-get-lucky:
+    title: Wikipedia, Get Lucky (Daft Punk song)
+    url: https://en.wikipedia.org/wiki/Get_Lucky_(Daft_Punk_song)
+    read: 2026-11-27
+
+blocks:
+
+  Amp:
+    category: HeadRush amp models
+    role: amp model (preamp + power amp, no speaker). Pair with Cab or IR.
+    inspired_by: ""   # depends on the selected model, see `models`
+    models:           # Type value -> official "Inspired by" (hr-models)
+      59 Deluxe Gain Mod: Fender® Tweed Deluxe (Gain Mod)
+      59 Tweed Deluxe: Fender® Tweed Deluxe
+      59 Tweed Prince: Fender® ’59 Princeton
+      59 Tweed Bass: Fender® ’59 Bassman
+      64 Black Lux Vib: Fender® Deluxe Reverb (Vibrato)
+      64 Black Lux Norm: Fender® Deluxe Reverb (Normal)
+      64 Black Vib: Fender® Vibroverb
+      65 Black SR: Fender® Super Reverb "Blackface"
+      65 Black Mini: Fender® Champ 6w
+      65 Black Prince: Fender® Princeton
+      65 Black Prince Rev: Fender® Princeton Reverb
+      65 J45: Marshall® JTM45
+      66 AC Hi Boost: Vox® AC30 Top Boost
+      66 AC Hi Boost Mod: Vox® AC30 Top Boost (Mod)
+      66 Flip Bass: Ampeg® Portaflex B15-N
+      67 Black Duo: Fender® Twin Reverb "Blackface"
+      67 Black Shimmer: Fender® Dual Showman
+      67 Plexiglas Vari: Marshall® Super Lead Plexi (Variac Mod)
+      68 Plexi EL84 Mod: Marshall® Super Lead Plexi (EL34 tubes mod)
+      68 Plexiglas 50W: Marshall® Super Lead Plexi 50W
+      69 Plexiglas 100W: Marshall® Super Lead Plexi 100W
+      69 Blue Line Bass: Ampeg® SVT 300w
+      69 Blue Line Scoop: Ampeg® SVT 300w (Scooped)
+      82 Lead 800 100W: Marshall® JCM800 (Normal)
+      82 Lead 800 50W: Marshall® JCM800 50w
+      82 Lead 800 Bass Mod: Marshall® JCM800 (Bass Mod)
+      82 Lead 800 Bright: Marshall® JCM800 (Bright)
+      82 Lead 800 TS Mod: Marshall® JCM800 (TS Mod)
+      83 400R: Gallien-Krueger® 800RB
+      84 J-120H: Roland® Jazz Chorus 120 (Head)
+      85 M-2 Lead: Mesa/Boogie® Mark IIc+ (Drive)
+      85 M-2 Lead Cap Mod: Mesa/Boogie® Mark IIc+ (Coupling Cap Mod)
+      89 SL-100 Drive: Soldano® SLO-100 (Drive)
+      89 SL-100 Crunch: Soldano® SLO-100 (Crunch)
+      89 SL-100 Clean: Soldano® SLO-100 (Clean)
+      89 SL-100 Ext Range: Soldano® SLO-100 (Extreme)
+      92 Treadplate Modern: Mesa/Boogie® Dual Rectifier (Modern)
+      92 Treadplate Raw: Mesa/Boogie® Dual Rectifier (Raw)
+      92 Treadplate Vintage: Mesa/Boogie® Dual Rectifier (Vintage)
+      93 MS-30: Matchless® DC30
+      97 RB-01B Red: Bogner® Ecstasy 101B (Red Channel)
+      97 RB-01B Blue: Bogner® Ecstasy 101B (Blue Channel)
+      97 RB-01B Green: Bogner® Ecstasy 101B (Green Channel)
+      99 PV51 II Clean: Peavey® 5150 II (Clean)
+      99 PV51 II Crunch: Peavey® 5150 II (Crunch)
+      99 PV51 II Lead: Peavey® 5150 II (Lead)
+      05 Tangerine 30 Ch1: Orange® AD30HTC Clean Channel
+      05 Tangerine 30 Ch2: Orange® AD30HTC Dirty Channel
+      11 EPB II Clean: 2011 ENGL® Powerball II
+      11 EPB II Crunch: 2011 ENGL® Powerball II
+      11 EPB II Lo-Lead: 2011 ENGL® Powerball II
+      11 EPB II Hi-Lead: 2011 ENGL® Powerball II
+      17 Trace Elliot Elf: Trace Elliot® ELF
+    key_params:
+      - param: Type
+        label: Model
+        range: 53 models (see `models`)
+        sweet_spot: >-
+          Clean funk/pop with single coils: blackface Fenders (64 Black Lux Norm, 65 Black Prince Rev,
+          67 Black Duo) or 84 J-120H for a flat solid-state clean. (general)
+      - param: GainA
+        label: Gain / Volume / PreAmp / Pre Gain (depends on model)
+        range: 0..100 %
+        sweet_spot: >-
+          Clean: 25-45 %. On non-master-volume Fenders this "Volume" is the only gain stage:
+          above ~50 % they start to break up, earlier with a compressor or boost in front. (general)
+      - param: Treble / Mid / Bass
+        label: "Treble, Middle, Bass (some models: High, Mid, Low; blackface Lux/Prince have no Middle)"
+        range: 0..100 %
+        sweet_spot: >-
+          Tele bridge pickup: Treble 45-60 % to avoid ice-pick; neck pickup: Treble 60-75 %. Bass 40-55 %
+          for rhythm so it stays out of the bass player's way. (general)
+      - param: Trim
+        label: Output Level
+        range: -18..+18 dB
+        sweet_spot: Use this (not GainA) to match levels between rigs; it doesn't change the tone (hr-manual).
+    pitfalls:
+      - >-
+        Labels change with the model: GainA is "Gain" on most models, "Volume" on blackface Fenders, "PreAmp"
+        on some, and GainB means "Normal Volume", "Boost", "Gate", "Drive" or "Resonance" depending on the model.
+        Always check the labels for the selected Type before writing values.
+      - >-
+        Parameters that are hidden for a model still exist in the API (MidFreq, JCDistortion, ChorusMode...).
+        Writing them has no audible effect.
+      - The *2 parameters (Type2, GainA2...) only apply when Doubling=Double (stereo or switch doubling).
+      - No speaker in the block. Without a Cab/IR after it, the sound is harsh and fizzy.
+      - Bright=on with a Tele bridge pickup is usually too spiky. Turn it on for the neck pickup only. (general)
+    sources: [hr-models, hr-manual, schema]
+    tested: false
+
+  Cab:
+    category: HeadRush cab models
+    role: speaker cabinet + microphone model, after an Amp block
+    inspired_by: ""   # depends on CabType / MicType, see `models` and `mics`
+    models:           # CabType -> official "Inspired by" (hr-models)
+      1x8 Custom: Fender® Champ
+      1x12 Black Panel Lux: Fender® Deluxe Reverb “Blackface” (Jensen P12N)
+      1x12 Tweed Lux: Fender® Tweed Deluxe (Jensen P12Q)
+      1x15 Open Back: Ampeg® Reverberocket (Jensen C15N)
+      2x12 AC Blue: Vox® AC30 (Celestion Alnico Blue)
+      2x12 Black Panel Duo: Fender® Twin Reverb “Blackface” (Jensen C12N)
+      2x12 B30: Bogner® (Celestion V30)
+      2x12 Silver Cone: Roland® JC-120
+      4x10 Tweed Bass: Fender® ’59 Bassman (Jensen P10Q)
+      4x10 Black SR: Fender® Super Reverb “Blackface” (CTS Alnico)
+      4x12 Classic 30W: Marshall® 1960AV (Celestion V30)
+      4x12 65W: Marshall® (Celestion G12-65)
+      4x12 Green 25W: Marshall® 1960A (Celestion G12-H “Greenback”)
+      4x12 Green 20W: Marshall® (Celestion G12- M)
+      8x10 Blue Line: Ampeg® SVT “Blueline” (Towel Bar)
+    mics:             # MicType -> official "Inspired by" (hr-models)
+      Dyn 7: Shure® SM7
+      Dyn 57: Shure® SM57
+      Dyn 409: Sennheiser® MD409
+      Dyn 421: Sennheiser® MD421
+      Cond 67: Neumann® U67
+      Cond 87: Neumann® U87
+      Cond 414: AKG® C414 XLS
+      Ribbon 121: Royer® 121
+    key_params:
+      - param: CabType
+        label: CabType
+        range: 15 cabs (see `models`)
+        sweet_spot: >-
+          Match the amp family: 1x12 Black Panel Lux with 64 Black Lux*, 2x12 Black Panel Duo with 67 Black Duo,
+          2x12 Silver Cone with 84 J-120H. Open-back Fender cabs for airy cleans. (general)
+      - param: MicType
+        label: MicType
+        range: 8 mics (see `mics`)
+        sweet_spot: Dyn 57 for bright and forward; Ribbon 121 or Cond 67 to soften a Tele bridge pickup. (general)
+      - param: OnAxis
+        label: Axis
+        range: on / off
+        sweet_spot: On = brighter and more defined, Off = darker (hr-manual). Off is a quick fix for harsh highs.
+      - param: Breakup
+        label: Breakup
+        range: 0..100 %
+        sweet_spot: "Cleans: 0-20 %. It adds speaker distortion (hr-manual), which muddies clean funk chords."
+    pitfalls:
+      - Cab and Amp are separate blocks; changing the amp model doesn't change the cab.
+      - AmpCompGain ("Amp Gain") is an output gain stage, not amp drive. Leave it alone unless levels are off.
+      - The *2 parameters only apply when Doubling=Double.
+    sources: [hr-models, hr-manual, schema]
+    tested: false
+
+  Gray Comp:
+    category: Compressor
+    role: simple two-knob pedal compressor, smooth sustain, evens out rhythm parts
+    inspired_by: Ross® Compressor
+    key_params:
+      - param: Sustain
+        label: Sustain
+        range: 0..100 %
+        sweet_spot: >-
+          Funk/pop rhythm: 40-65 %. Sets the threshold, so the amount of compression (hr-fx-list).
+          Vintage single coils need more than humbuckers for the same squash. (general)
+      - param: Level
+        label: Level
+        range: 0..100 %
+        sweet_spot: Set to unity by toggling the block on and off. Usually 50-65 % with single coils. (general)
+    pitfalls:
+      - >-
+        No attack control. High Sustain flattens the pick attack that funk strumming relies on. If the chank
+        loses its snap, use DynIII Comp with a slower attack instead. (general)
+      - High Sustain raises hum and noise. Single coils hum, so keep a Gate in front. (general)
+      - Level above unity pushes the amp into breakup. That can sound like "more compression" when it is actually overdrive.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Tron Filter:
+    category: Wah/Filter
+    role: envelope filter (auto-wah). Picking strength sweeps the filter, which gives funk "quack".
+    inspired_by: Mu-Tron® III Envelope Filter
+    key_params:
+      - param: Mode
+        label: Mode
+        range: 24dB, 18dB, 12dB (low-pass slopes), BP (band-pass), HP (high-pass)
+        sweet_spot: >-
+          BP for the classic vowel quack; 12dB low-pass for a rounder, fuller sound under a bass line.
+          The original offered low-pass, band-pass and high-pass (mutron-iii).
+      - param: Reso
+        label: Resonance
+        range: 0..100 %
+        sweet_spot: >-
+          35-60 %. Same job as the Mu-Tron's Peak. High settings give the "squelchy" sound but jump out in a mix.
+          (mutron-iii, general)
+      - param: Freq
+        label: Base Frequency
+        range: 20..1000 Hz (squared curve)
+        sweet_spot: >-
+          150-400 Hz for chords in the low/middle register; higher for single notes up the neck. Same job as the
+          Mu-Tron's Low/High Range switch (mutron-iii). (general)
+      - param: LFODepth
+        label: Depth
+        range: 0..100 %
+        sweet_spot: >-
+          50-80 %. Probably how far the envelope sweeps up from Base Frequency. Not documented: check by ear.
+    pitfalls:
+      - >-
+        The response depends on how hard you pick. The Mu-Tron is advertised as "The sharper your attack... the wilder
+        your sounds" (mutron-iii). Vintage single coils give a smaller sweep, so raise Depth or use a lighter comp first.
+      - >-
+        Compressor before = even, predictable quack; compressor after = dynamic quack, steadier level. Heavy
+        compression before it kills the sweep. (general)
+      - There's no Up/Down sweep-direction control in the schema, unlike the original's Up/Down switch.
+      - Gain (-36..0 dB) is an output trim; 0 dB is the maximum. Resonant BP settings can be quieter or
+        louder than bypass, so check the level.
+      - Place before the amp. After a driven amp the envelope reacts to compressed signal and barely moves. (general)
+    sources: [hr-models, mutron-iii, schema]
+    tested: false
+
+  Eleven Reverb:
+    category: Reverb
+    role: general-purpose digital reverb with 25 room/hall/plate algorithms
+    inspired_by: Avid® Reverb One (Eleven Rack)
+    key_params:
+      - param: Mode
+        label: Mode
+        range: >-
+          Echo Room Short, Studio, Small Room, Jazz Club, Small Music Club, Garage, Medium Room, Medium Tiled Room,
+          Medium Wood Room, Small/Medium/Big Theater, Rich/Concert/Bright Hall, Church, Cathedral, Arena,
+          Small/Medium/Long Plate, Extra Long 1/2, Early Reflection 1/2
+        sweet_spot: >-
+          Funk: Studio, Small Room or Early Reflection (ambience, not a tail). Pop chorus cleans: Small/Medium Plate.
+          Electro pads: Concert Hall, Extra Long. (general)
+      - param: Mix
+        label: Mix
+        range: 0..100 %
+        sweet_spot: "Funk rhythm: 8-18 %. Pop clean: 15-25 %. Ambient: 35 % and up. (general)"
+      - param: Decay
+        label: Decay
+        range: 0..100 %
+        sweet_spot: Short for rhythm (20-40 %), so the tail doesn't blur 16th-note strumming. (general)
+      - param: Pre-Delay
+        label: Pre-Delay
+        range: 0..200 ms
+        sweet_spot: 10-40 ms keeps the dry attack clear before the reverb arrives. (hr-fx-list, general)
+    pitfalls:
+      - Too much Mix or Decay smears the space between funk chops, and the groove depends on that space.
+      - Tails=on lets the reverb ring out after bypass or a rig change. Useful live, confusing during A/B tests.
+      - The block is used in 45 catalogued rigs, so it's an easy common choice, but Spring Reverb suits a vintage Fender clean better.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- dynamics / utility
+
+  Gate:
+    category: Utility
+    role: noise gate, cuts hum and hiss between notes
+    inspired_by: Rocktron® Hush
+    key_params:
+      - param: Threshold
+        label: Threshold
+        range: -120..0 dB
+        sweet_spot: >-
+          Clean single coils: -70 to -55 dB. High gain: -55 to -40 dB. Raise it until the hum stops while
+          you mute the strings, then back off 3 dB. (general)
+      - param: Release
+        label: Release
+        range: 1..3000 ms
+        sweet_spot: 40-120 ms for rhythm; 200 ms+ for sustained notes and reverb-y cleans. (general)
+      - param: FilterThreshhold
+        label: Noise Filter
+        range: -120..-60 dB
+        sweet_spot: >-
+          The Hush-style hiss reducer. -90 to -75 dB, raised only if hiss remains. Too high dulls quiet passages.
+          (general)
+    pitfalls:
+      - The API name really is spelled FilterThreshhold (double h).
+      - Too high a threshold chops soft funk ghost notes and note decays.
+      - Put it before the time-based effects, or it cuts off delay and reverb tails. (general)
+    sources: [hr-models, hr-manual, schema]
+    tested: false
+
+  Kaften Gate:
+    category: Utility
+    role: gate with an attack control, a sidechain option and stereo link
+    inspired_by: Revalver® Original (Plug-in)
+    key_params:
+      - param: Thresh
+        label: Threshold
+        range: -110..-32 dB
+        sweet_spot: -70 to -50 dB (general)
+      - param: Attack
+        label: Attack
+        range: 0.1..30 ms
+        sweet_spot: 0.5-3 ms. Slower settings soften the opening "click" but blunt pick attack. (general)
+      - param: Sidechain
+        label: Sidechain
+        range: on / off
+        sweet_spot: off unless you know the routing. Not documented by HeadRush.
+    pitfalls:
+      - There's no release control, unlike Gate, so it can sound choppy on decaying chords.
+    sources: [hr-models, schema]
+    tested: false
+
+  DynIII Comp:
+    category: Compressor
+    role: studio compressor with threshold, ratio, attack, release and knee
+    inspired_by: Avid® Dynamic III Comp (Plug-in)
+    key_params:
+      - param: Threshold
+        label: Threshold
+        range: -60..0 dB
+        sweet_spot: -30 to -18 dB for single-coil rhythm (aim for 4-8 dB of gain reduction). (general)
+      - param: Ratio
+        label: Ratio
+        range: 1:1..100:1 (exponential)
+        sweet_spot: 3:1-6:1 for funk/pop rhythm; 10:1+ is limiting. (hr-fx-list, general)
+      - param: Attack
+        label: Attack
+        range: 0.01..300 ms (exponential)
+        sweet_spot: >-
+          8-25 ms lets the pick transient through (punchy chank); under 2 ms flattens it. Per the HeadRush
+          description, use a longer release with fast attacks. (hr-fx-list, general)
+      - param: Release
+        label: Release
+        range: 5..4000 ms (exponential)
+        sweet_spot: 80-200 ms for 16th-note rhythm. (general)
+    pitfalls:
+      - >-
+        Gain (0..40 dB) is make-up gain and does not add compression. Set it to match the bypass level,
+        or every A/B test favours the louder side.
+      - Knee 0 dB = hard knee (abrupt); 6-12 dB sounds more natural. (hr-fx-list)
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Side Comp:
+    category: Compressor
+    role: compressor with the same controls as DynIII Comp. Its name suggests a sidechain design.
+    inspired_by: HeadRush® Original
+    key_params:
+      - {param: Threshold, label: "Threshold", range: -60..0 dB, sweet_spot: "-30 to -18 dB (general)"}
+      - {param: Ratio, label: "Ratio", range: "1:1..100:1", sweet_spot: "3:1-6:1 (general)"}
+      - {param: Attack, label: "Attack", range: 0.01..300 ms, sweet_spot: "8-25 ms (general)"}
+      - {param: Release, label: "Release", range: 5..4000 ms, sweet_spot: "80-200 ms (general)"}
+    pitfalls:
+      - >-
+        HeadRush doesn't document where the sidechain comes from. Until it has been tested, treat it as a plain
+        compressor and prefer DynIII Comp, which is documented.
+    sources: [hr-models, schema]
+    tested: false
+
+  Budda Comp:
+    category: Compressor
+    role: pedal compressor with an attack control
+    inspired_by: Budda® Chakra Compessor   # sic, spelled this way on the official page
+    key_params:
+      - {param: Compression, label: "Compression", range: 0..100 %, sweet_spot: "35-60 % for rhythm (general)"}
+      - param: Attack
+        label: Attack
+        range: 0..100 %
+        sweet_spot: >-
+          Unit-less. Assumed to work like a usual pedal: higher = slower = more pick snap. Check by ear.
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "set to unity (general)"}
+      - {param: Gain, label: "Gain", range: 0..100 %, sweet_spot: "Low; it pushes the amp's input. (general)"}
+    pitfalls:
+      - Two level-ish controls (Gain and Level). Gain changes how hard the next block is driven.
+    sources: [hr-models, schema]
+    tested: false
+
+  Slammer:
+    category: Compressor
+    role: three-knob compressor with an attack time in ms
+    inspired_by: Revalver® Original (Plug-in)
+    key_params:
+      - {param: Compression, label: "Compression", range: 0..100 %, sweet_spot: "30-60 % (general)"}
+      - param: Attack
+        label: Attack
+        range: 2..50 ms
+        sweet_spot: 10-25 ms keeps the pick click for funk; 2-5 ms for smooth pop sustain. (general)
+      - {param: Gain, label: "Gain", range: 0..100 %, sweet_spot: "set to unity (general)"}
+    pitfalls:
+      - Slower attack settings at high compression can sound "pumpy" on fast strumming. (general)
+    sources: [hr-models, schema]
+    tested: false
+
+  Pressor:
+    category: Compressor
+    role: two-knob compressor
+    inspired_by: Revalver® Original (Plug-in)
+    key_params:
+      - {param: Sensitivity, label: "Sensitivity", range: 0..100 %, sweet_spot: "40-60 % (general)"}
+      - {param: Gain, label: "Gain", range: 0..100 %, sweet_spot: "set to unity (general)"}
+    pitfalls:
+      - No attack or release control. For funk, where the pick transient matters, use Slammer or DynIII Comp.
+    sources: [hr-models, schema]
+    tested: false
+
+  Volume:
+    category: Volume/Dynamics
+    role: volume pedal, usually on the expression pedal
+    inspired_by: HeadRush® Original
+    key_params:
+      - param: Volume
+        label: Volume
+        range: 0..100 %
+        sweet_spot: 100 % when not swept. Rigs save the pedal position, so a rig can load quiet.
+      - param: MinVolume
+        label: Min Volume
+        range: 0..90 %
+        sweet_spot: 0 % for full swells; 30-50 % as a rhythm/lead level switch. (general)
+      - param: Linear
+        label: Linear
+        range: on / off
+        sweet_spot: off (log taper) feels more natural for swells. (general)
+    pitfalls:
+      - >-
+        Used in 59 catalogued rigs, usually tied to the expression pedal. If a rig sounds weak, check the
+        Volume block first. Footswitch/pedal assignments aren't captured by the catalogue yet.
+      - Before the amp it acts as a gain control on a driven amp; after the amp it's a pure level control. (general)
+    sources: [hr-models, schema]
+    tested: false
+
+  Auto Swell:
+    category: Volume/Dynamics
+    role: automatic volume swell on every note ("violining"), with no pedal
+    inspired_by: Digitech® Crescendo
+    key_params:
+      - {param: Threshold, label: "Trigger Sens", range: 0..100 %, sweet_spot: "40-70 %. Too high and it re-triggers on noise. (general)"}
+      - {param: Attack, label: "Attack", range: 5..2000 ms, sweet_spot: "300-800 ms for pads; 100-200 ms for subtle softening. (general)"}
+      - {param: Mode, label: "Mode", range: "Fast, Slow", sweet_spot: Slow for ambient pads}
+    pitfalls:
+      - Kills funk and rhythm attack entirely. Use it for ambient/electro pads only.
+      - Put it before the delay/reverb so the swells blend into the tails. (general)
+    sources: [hr-models, schema]
+    tested: false
+
+  Hold:
+    category: Volume/Dynamics
+    role: freeze/sustain the current note or chord as a drone
+    inspired_by: Electro-Harmonix® Freeze
+    key_params:
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "40-70 % so you can play over the drone (general)"}
+      - {param: Level, label: "Level", range: -60..+6 dB, sweet_spot: "-6 to 0 dB"}
+      - {param: Attack, label: "Attack", range: "200 ms, 400 ms, 800 ms", sweet_spot: "400-800 ms for a smooth fade-in"}
+      - {param: Release, label: "Release", range: "0 ms, 400 ms, 1.0 s, 3.2 s", sweet_spot: "1.0-3.2 s for pad fades"}
+    pitfalls:
+      - Usually assigned to a footswitch. That assignment isn't in the catalogue yet (Known gaps).
+      - Freezing a dirty or modulated sound magnifies it. Freeze before the modulation for cleaner drones. (general)
+    sources: [hr-models, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- overdrive
+
+  S1 Drive:
+    category: Overdrive
+    role: asymmetric overdrive, mid-forward, also a tight boost in front of a driven amp
+    inspired_by: Boss® SD-1 Super Overdrive
+    key_params:
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "Boost: 0-25 %. Crunch on its own: 40-70 %. (general)"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "40-55 % with a Tele bridge; it gets fizzy quickly. (general)"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "Unity or a bit above when boosting an amp. (general)"}
+    pitfalls:
+      - On an already-bright Tele bridge pickup a high Tone setting turns into ice-pick very fast.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Green JRC-OD:
+    category: Overdrive
+    role: mid-hump overdrive. Tightens the bass and pushes an amp into smooth breakup.
+    inspired_by: Ibanez® TS808
+    key_params:
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "As a boost: 10-30 % with Level high. As a drive: 50-70 %. (general)"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "40-60 % (general)"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "55-75 % into an edge-of-breakup amp (general)"}
+    pitfalls:
+      - >-
+        HeadRush's own description calls it a low-gain pedal that drives "an amp's input section into gentle
+        clipping" (hr-fx-list). It sounds thin and nasal into a fully clean amp.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Greener:
+    category: Overdrive
+    role: Tube Screamer-style mid-hump overdrive (ReValver variant)
+    inspired_by: Maxon®/Ibanez® Tube Screamer (Revalver® Mod)
+    key_params:
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "10-30 % as a boost, 50-70 % as a drive (general)"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "40-60 % (general)"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "55-75 % (general)"}
+    pitfalls:
+      - Same mid-hump as Green JRC-OD. Compare the two by ear rather than assuming they differ.
+    sources: [hr-models, schema]
+    tested: false
+
+  Greener Lite:
+    category: Overdrive
+    role: reduced Greener with Drive and Level only (fixed tone)
+    inspired_by: Maxon®/Ibanez® Tube Screamer (Revalver® Mod)
+    key_params:
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "10-40 % (general)"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "55-75 % (general)"}
+    pitfalls:
+      - There's no tone control, so shape the treble at the amp or with the block's slot EQ.
+    sources: [hr-models, schema]
+    tested: false
+
+  K Drive:
+    category: Overdrive
+    role: transparent overdrive/clean boost that keeps the guitar's character
+    inspired_by: Klon® Centaur
+    key_params:
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "Clean boost: 0-20 %. Light crunch: 30-50 %. (general)"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "40-55 % (general)"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "55-70 % as a boost (general)"}
+    pitfalls:
+      - A high Level in front of a clean Fender gives breakup, which can be mistaken for the drive's own character.
+    sources: [hr-models, schema]
+    tested: false
+
+  Jimmy OD:
+    category: Overdrive
+    role: transparent low/medium-gain overdrive with bass and treble cut controls
+    inspired_by: MXR® Timmy
+    key_params:
+      - {param: Gain, label: "Gain", range: 0..100 %, sweet_spot: "20-50 % (general)"}
+      - param: Bass
+        label: Bass
+        range: 0..100 %
+        sweet_spot: >-
+          On the original pedal Bass and Treble are cut controls. Not confirmed for this model, so check whether
+          raising it adds or removes bass.
+      - {param: Treble, label: "Treble", range: 0..100 %, sweet_spot: "check direction by ear, as for Bass"}
+      - {param: SoftClip, label: "SoftClip", range: "1, 2, 3", sweet_spot: "Probably the clipping-diode modes; check by ear."}
+    pitfalls:
+      - Volume is labelled "Level" on screen.
+    sources: [hr-models, schema]
+    tested: false
+
+  Palace OD:
+    category: Overdrive
+    role: Bluesbreaker-style overdrive with OD / Boost / Dist modes
+    inspired_by: MXR® Duke of Tone
+    key_params:
+      - {param: Type, label: "Type", range: "OD, Boost, Dist", sweet_spot: "Boost or OD for edge-of-breakup cleans (general)"}
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "20-50 % (general)"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "40-60 % (general)"}
+      - {param: Volume, label: "Level", range: 0..100 %, sweet_spot: "unity (general)"}
+    pitfalls:
+      - Volume is labelled "Level" on screen.
+    sources: [hr-models, schema]
+    tested: false
+
+  Anxiety OD:
+    category: Overdrive
+    role: amp-like overdrive/distortion, more gain than a Tube Screamer
+    inspired_by: Fulltone® OCD
+    key_params:
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "30-60 % crunch, 70 %+ rock rhythm (general)"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "35-55 % (general)"}
+      - {param: Hi-Lo, label: "Lo-Hi", range: "Low, High", sweet_spot: "High = more output and headroom, Low = smoother (general, from the original's HP/LP switch)"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "unity (general)"}
+    pitfalls:
+      - The enum's API order is (Low, High) but the screen label reads "Lo-Hi". Write the value by name.
+    sources: [hr-models, schema]
+    tested: false
+
+  Budda OM OD:
+    category: Overdrive
+    role: overdrive, Budda pedal model
+    inspired_by: Budda® OM OD
+    key_params:
+      - {param: Gain, label: "Gain", range: 0..100 %, sweet_spot: "20-50 % (general)"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "40-60 % (general)"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "unity (general)"}
+    pitfalls: []
+    sources: [hr-models, schema]
+    tested: false
+
+  Budda ZenMan:
+    category: Overdrive
+    role: overdrive with a separate boost stage and two EQ voicings
+    inspired_by: Budda ® ZenMan
+    key_params:
+      - {param: Gain, label: "Gain", range: 0..100 %, sweet_spot: "30-60 % (general)"}
+      - {param: EQ, label: "EQ", range: "Phat, Vintage", sweet_spot: "Vintage for single-coil clarity; Phat thickens a thin Tele bridge (general)"}
+      - {param: ToggleDist, label: "OD", range: on / off, sweet_spot: "on"}
+      - {param: ToggleBoost, label: "Boost", range: on / off, sweet_spot: "Boost Level 40-60 % for solos"}
+    pitfalls:
+      - It has two on/off switches inside the block (OD, Boost). With both off, the block passes signal but does nothing.
+    sources: [hr-models, schema]
+    tested: false
+
+  Glorious Drive:
+    category: Overdrive
+    role: transparent Bluesbreaker-style overdrive with a gain switch and hi-cut
+    inspired_by: JHS® Morning Glory
+    key_params:
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "20-50 % (general)"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "40-60 % (general)"}
+      - {param: Gain, label: "Gain", range: "Low, High", sweet_spot: "Low for edge-of-breakup (general)"}
+      - {param: Hi-Cut, label: "High Cut", range: on / off, sweet_spot: "On to tame a Tele bridge (general)"}
+    pitfalls:
+      - The enum named Gain is the gain switch; Drive is the knob.
+    sources: [hr-models, schema]
+    tested: false
+
+  Grinder Bass OD:
+    category: Overdrive
+    role: bass overdrive that keeps the low end (Clarity control)
+    inspired_by: Revalver® Original (Plug-in)
+    key_params:
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "20-50 % (general)"}
+      - {param: Clarity, label: "Clarity", range: 0..100 %, sweet_spot: "Probably blends top-end definition; check by ear"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "unity"}
+    pitfalls:
+      - Voiced for bass. On guitar it can sound woolly.
+    sources: [hr-models, schema]
+    tested: false
+
+  Sher'ff:
+    category: Overdrive
+    role: '"Marshall-in-a-box" distortion with a 3-band EQ'
+    inspired_by: Marshall® Guv'nor
+    key_params:
+      - {param: Gain, label: "Gain", range: 0..100 %, sweet_spot: "40-70 % (general)"}
+      - {param: Middle, label: "Middle", range: 0..100 %, sweet_spot: "50-65 % to keep single coils from sounding scooped (general)"}
+      - {param: Treble, label: "Treble", range: 0..100 %, sweet_spot: "40-55 % with a Tele bridge (general)"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "unity"}
+    pitfalls:
+      - The block name contains an apostrophe, so the API path is /Evil/Engine/Patch/Sher'ff. Quote it in the shell.
+    sources: [hr-models, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- distortion / fuzz
+
+  Black Op:
+    category: Distortion/Fuzz
+    role: hard-clipping op-amp distortion; the Cutoff control is a reversed tone control
+    inspired_by: ProCo® Rat
+    key_params:
+      - {param: Distortion, label: "Distortion", range: 0..100 %, sweet_spot: "Low (10-30 %) = gritty boost, 50-80 % = full distortion (general)"}
+      - param: Cutoff
+        label: Cutoff
+        range: 0..100 %
+        sweet_spot: >-
+          On the original Rat the Filter knob darkens as you turn it up. Check by ear whether this one works the
+          same way. Start at 30-50 %.
+      - {param: Volume, label: "Volume", range: 0..100 %, sweet_spot: "unity"}
+    pitfalls:
+      - >-
+        HeadRush says it can "squeeze aggressive rhythm and lead tones out of soft-sounding vintage amps"
+        (hr-fx-list). Into an already driven amp it gets harsh.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  DC Distort:
+    category: Distortion/Fuzz
+    role: custom Eleven Rack distortion with bass and treble shaping
+    inspired_by: Avid® Custom Distortion (Eleven Rack)
+    key_params:
+      - {param: Gain, label: "Gain", range: 0..100 %, sweet_spot: "40-70 % (general)"}
+      - {param: Treble, label: "Treble", range: 0..100 %, sweet_spot: "40-55 % (general)"}
+      - {param: Bass, label: "Bass", range: 0..100 %, sweet_spot: "45-60 % (general)"}
+      - {param: Volume, label: "Volume", range: 0..100 %, sweet_spot: "unity"}
+    pitfalls:
+      - Its EQ shapes how the clipping responds, not only the tone after it (hr-fx-list).
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Tri Fuzz:
+    category: Distortion/Fuzz
+    role: thick, sustaining, scooped fuzz
+    inspired_by: EHX® Big Muff Pi
+    key_params:
+      - {param: Sustain, label: "Sustain", range: 0..100 %, sweet_spot: "50-80 % (general)"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "Sub-bass to shrill (hr-fx-list). 40-60 %."}
+      - {param: Volume, label: "Volume", range: 0..100 %, sweet_spot: "unity"}
+    pitfalls:
+      - It's scooped, so it disappears in a band mix. Add mids with an EQ after it. (general)
+      - For electro synth-fuzz leads, put Tron Filter or AIR Filter after it.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Oct Fuzz:
+    category: Distortion/Fuzz
+    role: octave-up fuzz, ring-mod-like upper octave
+    inspired_by: Dunlop® JH-OC1 Octavio
+    key_params:
+      - {param: Drive, label: "Fuzz", range: 0..100 %, sweet_spot: "60-100 % (general)"}
+      - {param: Volume, label: "Volume", range: 0..100 %, sweet_spot: "unity"}
+    pitfalls:
+      - The octave effect is strongest on the neck pickup with the tone rolled back, above the 12th fret. Chords turn to mush. (general)
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Slab O Meat:
+    category: Distortion/Fuzz
+    role: distortion (ReValver original)
+    inspired_by: Revalver® Original (Plug-in)
+    key_params:
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "40-70 % (general)"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "40-60 % (general)"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "unity"}
+    pitfalls: []
+    sources: [hr-models, schema]
+    tested: false
+
+  8-Bit Crush:
+    category: Distortion/Fuzz
+    role: bit-crusher/resampler with per-bit control, filter and compression; glitchy lo-fi and electro textures
+    inspired_by: OTO® Biscuit
+    key_params:
+      - param: Mode
+        label: Bit Mode
+        range: Off, A-I, Rect, Cust
+        sweet_spot: Presets of bit masks. Cust uses Bit1..Bit8 (each Thru / Mute / Inv / Posi). (hr-fx-list)
+      - param: Resampling
+        label: Resampling
+        range: 0.003..1.0
+        sweet_spot: 1.0 = no downsampling. 0.1-0.4 gives aliasing "chip" tones.
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "30-60 % keeps the guitar audible under the crush (general)"}
+      - {param: Freq, label: "Freq", range: 20..20000 Hz, sweet_spot: "Filter cutoff; 1-4 kHz tames harsh aliasing (general)"}
+    pitfalls:
+      - FXOut ("Crush Gain", -24..0 dB) and the Drive stage change the level a lot. Check against bypass.
+      - Mode Off with Resampling at 1.0 means very little happens.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  B Dist 7000:
+    category: Distortion/Fuzz
+    role: bass preamp/distortion with a clean blend and 4-band EQ
+    inspired_by: Darkglass® Microtubes B7K Ultra V2 Bass Preamp
+    key_params:
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "30-60 % (general)"}
+      - {param: Blend, label: "Blend", range: 0..100 %, sweet_spot: "30-60 % keeps the clean low end (general)"}
+      - {param: LoMids, label: "Low Mid", range: -12..+12 dB, sweet_spot: "Frequency selectable 250-1000 Hz"}
+      - {param: HiMids, label: "High Mid", range: -12..+12 dB, sweet_spot: "Frequency selectable 750-3000 Hz"}
+    pitfalls:
+      - A bass tool (hr-fx-list). On guitar the Blend and low EQ can get boomy.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- EQ
+
+  Para EQ:
+    category: Dynamics/EQ
+    role: 4-band parametric EQ. Bands 1 and 4 can be shelf, peak, high/low-pass (6/12/24 dB) or notch.
+    inspired_by: Avid® Custom Parametric EQ (Eleven Rack)
+    key_params:
+      - param: Type1 / Freq1
+        label: Type 1, Freq 1
+        range: "Shelf, Peak, 6dB, 12dB, 24dB, Notch / 20..2000 Hz"
+        sweet_spot: 12dB high-pass at 80-160 Hz to clean up the low end for funk/pop rhythm. (hr-fx-list, gw-le-freak)
+      - param: Gain2 / Freq2 / Q2
+        label: Gain 2, Freq 2, Q 2
+        range: -18..+18 dB / 100..10000 Hz / 0.2..10
+        sweet_spot: Cut 2-6 dB at 200-400 Hz for less mud. (general)
+      - param: Gain3 / Freq3 / Q3
+        label: Gain 3, Freq 3, Q 3
+        range: -18..+18 dB / 200..20000 Hz / 0.2..10
+        sweet_spot: "Presence: +2 to +4 dB around 2.5-5 kHz. On a Tele bridge, cut there instead. (general)"
+      - param: Type4 / Gain4 / Freq4
+        label: Type 4, Gain 4, Freq 4
+        range: "Shelf, Peak, 6dB, 12dB, 24dB, Notch / -24..+12 dB / 200..20000 Hz"
+        sweet_spot: A 12dB low-pass at 6-8 kHz removes digital fizz after a driven amp. (general)
+    pitfalls:
+      - >-
+        HeadRush's Q works the other way round from the usual convention: the manual says "The higher the setting,
+        the wider the band" for the slot EQ (hr-manual). Check Para EQ Q by ear before relying on it.
+      - Band 2 and 3 Types aren't in the schema; they are always Peak.
+    sources: [hr-models, hr-fx-list, hr-manual, schema]
+    tested: false
+
+  Graphic EQ:
+    category: Dynamics/EQ
+    role: 5-band graphic EQ with output gain; tone sculpting or a boost in front of the amp
+    inspired_by: Avid® Custom Graphic EQ (Eleven Rack)
+    key_params:
+      - {param: LoGain, label: "Low Gain", range: -12..+12 dB, sweet_spot: "-3 to 0 dB for rhythm (general)"}
+      - {param: MidGain, label: "Mid Gain", range: -18..+18 dB, sweet_spot: "+2 to +4 dB before a drive for a mid push (general)"}
+      - {param: HiMidGain, label: "High Mid Gain", range: -18..+18 dB, sweet_spot: "Tele bridge: -2 to -4 dB (general)"}
+      - {param: Gain, label: "Gain", range: -20..+6 dB, sweet_spot: "Set for unity, or +3 to +6 dB as a boost (hr-fx-list)"}
+    pitfalls:
+      - The schema doesn't give the band centre frequencies. Find them by ear (or with FFTCtrl later).
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  G EQ:
+    category: Dynamics/EQ
+    role: 8-band graphic EQ at 60 Hz to 6.4 kHz
+    inspired_by: Revalver® Original (Plug-in)
+    key_params:
+      - {param: Gain100Hz, label: "100 Hz", range: -15..+15 dB, sweet_spot: "-3 to -6 dB for funk rhythm next to a bass (general)"}
+      - {param: Gain400Hz, label: "400 Hz", range: -15..+15 dB, sweet_spot: "-2 to -4 dB to remove boxiness (general)"}
+      - {param: Gain3_2kHz, label: "3.2 kHz", range: -15..+15 dB, sweet_spot: "Neck pickup: +2 to +4 dB. Tele bridge: -2 dB. (general)"}
+      - {param: Level, label: "Gain", range: -15..+15 dB, sweet_spot: "unity"}
+    pitfalls:
+      - There's no band above 6.4 kHz, so use a Para EQ shelf or Cab/IR HiCut for the air band.
+    sources: [hr-models, schema]
+    tested: false
+
+  Ten Freq EQ:
+    category: Dynamics/EQ
+    role: 10-band graphic EQ at 31 Hz to 16 kHz
+    inspired_by: MXR® M108 Ten Band EQ   # official name "10 Freq EQ"
+    key_params:
+      - {param: Gain250, label: "250 Hz", range: -12..+12 dB, sweet_spot: "-2 to -4 dB for clarity (general)"}
+      - {param: Gain1k, label: "1 kHz", range: -12..+12 dB, sweet_spot: "+2 dB to cut through a mix (general)"}
+      - {param: Gain4k, label: "4 kHz", range: -12..+12 dB, sweet_spot: "Chic-style sheen: +3 to +4 dB (gw-le-freak boosts above 4 kHz)"}
+      - {param: Gain, label: "Gain", range: -18..+6 dB, sweet_spot: "unity"}
+    pitfalls:
+      - The 30 Hz and 16 kHz bands do almost nothing after a guitar cab. Don't chase them.
+    sources: [hr-models, gw-le-freak, schema]
+    tested: false
+
+  Bass EQ:
+    category: Dynamics/EQ
+    role: single-band EQ (Eleven Rack custom)
+    inspired_by: Avid® Custom EQ (Eleven Rack)
+    key_params:
+      - {param: Frequency, label: "Frequency", range: "1..10 (unit-less)", sweet_spot: "Unknown mapping to Hz; find it by ear"}
+      - {param: Q, label: "Q", range: "Shallow, Deep", sweet_spot: "Shallow"}
+      - {param: Level, label: "Level", range: -20..+6 dB, sweet_spot: "unity"}
+    pitfalls:
+      - Not documented. Prefer Para EQ when you need a known frequency.
+    sources: [hr-models, schema]
+    tested: false
+
+  Auto Q 8 Band EQ:
+    category: Dynamics/EQ
+    role: 8-band parametric with low/high shelves, HP/LP and an automatic-Q option
+    inspired_by: Revalver® Original (Plug-in)
+    key_params:
+      - {param: HighPassFrequency, label: "High Pass Freq", range: 10..250 Hz, sweet_spot: "80-120 Hz for guitar (general)"}
+      - {param: LowPassFrequency, label: "Low Pass Freq", range: 2000..22000 Hz, sweet_spot: "7-10 kHz after a driven amp (general)"}
+      - {param: LowMidGain, label: "Low Mid Gain", range: -10..+10 dB, sweet_spot: "-2 to -4 dB at 250-400 Hz (general)"}
+      - {param: UseAutoQ, label: "Auto Q", range: on / off, sweet_spot: "On narrows the bandwidth as gain increases (assumed from the name)"}
+    pitfalls:
+      - MakeUpGain (-12..+12 dB) changes the level. Match against bypass.
+    sources: [hr-models, schema]
+    tested: false
+
+  Promise EQ:
+    category: Dynamics/EQ
+    role: two-channel (A/B) bass EQ preamp with a semi-parametric mid
+    inspired_by: Providence® DBS-1 Bass EQ
+    key_params:
+      - {param: Channel, label: "Channel", range: "A, B", sweet_spot: "Two EQ settings that a switch toggles between"}
+      - {param: Mid A, label: "Mid A", range: -14..+14 dB, sweet_spot: "Mid Freq A 150-1000 Hz"}
+      - {param: Treble A, label: "Treble A", range: -14..+14 dB, sweet_spot: "+2 to +4 dB (general)"}
+      - {param: Master A, label: "Master A", range: 0..100 %, sweet_spot: "unity"}
+    pitfalls:
+      - Param names contain spaces ("Bass A"), so quote them on the CLI.
+      - Only the selected channel's knobs have any effect.
+    sources: [hr-models, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- wah / filter
+
+  Black Wah:
+    category: Wah/Filter
+    role: standard wah pedal (expression-controlled resonant filter)
+    inspired_by: MXR® Cry Baby   # as written on the official page
+    key_params:
+      - param: Level
+        label: Pedal
+        range: 0..100 %
+        sweet_spot: >-
+          The pedal position, normally driven by the expression pedal. 20-40 % parked as a "cocked wah" mid
+          boost (general).
+      - {param: MakeUp, label: "Make Up", range: -3..+6 dB, sweet_spot: "+1 to +3 dB so it doesn't drop the level (general)"}
+    pitfalls:
+      - >-
+        It's "particularly useful when controlled with an expression pedal" (hr-fx-list). With no assignment it
+        sits at a fixed setting. The catalogue often shows Level disabled, meaning the expression pedal controls it.
+      - Put it before drives. After high gain the sweep gets harsh. (general)
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Shine Wah:
+    category: Wah/Filter
+    role: vintage-style wah, smoother and more vocal sweep than Black Wah
+    inspired_by: Vox® V486
+    key_params:
+      - {param: Level, label: "Pedal", range: 0..100 %, sweet_spot: "expression controlled"}
+      - {param: MakeUp, label: "Make Up", range: -3..+6 dB, sweet_spot: "+1 to +3 dB"}
+    pitfalls:
+      - HeadRush describes it as working "similar to Black Wah, but with a vintage-style filter circuit and sweep" (hr-fx-list).
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Bud Wah:
+    category: Wah/Filter
+    role: wah pedal, Budda model   # official name "Budda BudWah"
+    inspired_by: Budda® BudWah
+    key_params:
+      - {param: Pedal, label: "Pedal", range: 0..100 %, sweet_spot: "expression controlled"}
+    pitfalls:
+      - It has no make-up gain, so check the level against bypass.
+    sources: [hr-models, schema]
+    tested: false
+
+  Env Filter:
+    category: Wah/Filter
+    role: simple two-knob envelope filter (auto-wah)
+    inspired_by: DOD® FX25 Envelope Filter
+    key_params:
+      - {param: Sensitivity, label: "Sensitivity", range: 0..100 %, sweet_spot: "50-75 % with vintage single coils (low output needs more) (general)"}
+      - {param: Range, label: "Range", range: 0..100 %, sweet_spot: "Low (30-50 %) for chords, higher for single-note lines (general)"}
+    pitfalls:
+      - No resonance or mode control. For a more vocal Mu-Tron-style sound, use Tron Filter.
+      - A compressor in front reduces the sweep. (general)
+    sources: [hr-models, schema]
+    tested: false
+
+  AIR Filter:
+    category: Wah/Filter
+    role: synth-style multimode filter with an LFO (sync-able); filter-house sweeps and rhythmic gating
+    inspired_by: AIR® Filter (Plug-in)
+    key_params:
+      - param: Mode
+        label: Mode
+        range: 24dB, 18dB, 12dB (low-pass), BP, HP
+        sweet_spot: 24dB or 12dB low-pass with Reso for French-touch filter sweeps; HP for "thin radio" intros. (general)
+      - {param: Freq, label: "Frequency", range: 20..20000 Hz (exponential), sweet_spot: "Sweep 300 Hz - 5 kHz with the expression pedal (general)"}
+      - {param: Reso, label: "Resonance", range: 0..100 %, sweet_spot: "30-60 %. Above that it whistles. (general)"}
+      - param: LFORate_Synced / LFODepth
+        label: LFO Rate, LFO Depth
+        range: synced note values / 0..100 %
+        sweet_spot: LFOSync on, 1/4 or 1/8, Depth 30-60 % for a tempo-locked wobble (general)
+    pitfalls:
+      - Gain is -36..0 dB (0 = max). Resonant low-pass settings can drop the level.
+      - Fat ("Fatness") adds low-end weight; it can boom with the neck pickup.
+      - Synced rate needs the rig/global tempo set (Tempo is still shown raw in rigs.md).
+    sources: [hr-models, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- chorus
+
+  Chorus:
+    category: Chorus
+    role: warm analog-style chorus; the 80s clean shimmer
+    inspired_by: Boss® CE-1 (Chorus Mode)
+    key_params:
+      - {param: Rate, label: "Rate", range: 0.1..10 Hz (exponential), sweet_spot: "0.4-1.2 Hz for pop shimmer; 3 Hz+ = vibrato-like warble (general)"}
+      - {param: Depth, label: "Depth", range: 0..100 %, sweet_spot: "30-60 % (general)"}
+      - {param: Mix, label: "Mix/Width", range: 0..100 %, sweet_spot: "40-60 % (general)"}
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "0-20 %. Higher turns it into a flanger. (general)"}
+    pitfalls:
+      - The CE-1 is best known in chorus mode. For its vibrato mode HeadRush has a separate "Vibrato" block (not in the catalogue yet).
+      - Put it after the amp for the "studio" 80s sound; before a driven amp it gets seasick. (general)
+    sources: [hr-models, schema]
+    tested: false
+
+  C2 Chorus:
+    category: Chorus
+    role: classic two-knob compact chorus, a little brighter and more obvious than the CE-1
+    inspired_by: Boss® CE-2 Chorus
+    key_params:
+      - {param: Rate, label: "Rate", range: 0.01..10 Hz (squared), sweet_spot: "0.5-1.5 Hz (general)"}
+      - {param: Depth, label: "Depth", range: 0.01..100 % (exponential), sweet_spot: "40-70 % (general)"}
+    pitfalls:
+      - >-
+        No mix control: it's always the fixed blend of the original pedal. The Depth curve is exponential, so most
+        of the change happens at the top of the range.
+      - The Smiths' Boss CE-2 is widely reported, but the sources read so far don't confirm settings.
+    sources: [hr-models, schema]
+    tested: false
+
+  C2 Bass Chorus:
+    category: Chorus
+    role: bass version of the CE-2 (keeps the low end dry)
+    inspired_by: Boss® CE-2B Bass Chorus
+    key_params:
+      - {param: Rate, label: "Rate", range: 0.01..10 Hz, sweet_spot: "0.5-1.5 Hz (general)"}
+      - {param: Depth, label: "Depth", range: 0.01..100 %, sweet_spot: "40-70 % (general)"}
+      - {param: Level, label: "Mix", range: 0..100 %, sweet_spot: "40-60 %"}
+    pitfalls:
+      - On guitar it can sound like a C2 Chorus with a mix knob. Useful for that.
+    sources: [hr-models, schema]
+    tested: false
+
+  Multi Chorus:
+    category: Chorus
+    role: stacked multi-voice stereo chorus, thick and lush
+    inspired_by: AIR® Multichorus (Plug-in)
+    key_params:
+      - {param: Voices, label: "Voices", range: "3, 4, 6", sweet_spot: "3 for a clean pop shimmer, 6 for pads (general)"}
+      - {param: Rate, label: "Rate", range: 0.1..10 Hz, sweet_spot: "0.3-1 Hz (general)"}
+      - {param: Depth, label: "Depth", range: 0..100 %, sweet_spot: "25-50 % (general)"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "30-50 % (general)"}
+    pitfalls:
+      - LoCut (20..1000 Hz) keeps the low end unchorused. 150-250 Hz keeps chords solid. (general)
+      - Needs a stereo output to make sense of Width.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Dim Chorus:
+    category: Chorus
+    role: subtle, wide, almost wobble-free "dimension" chorus with four preset buttons
+    inspired_by: Boss® Waza Craft Dimension-C Chorus
+    key_params:
+      - {param: One / Two / Three / Four, label: "One..Four", range: on / off each, sweet_spot: "One or Two for a subtle widening; Four is the strongest (general)"}
+      - {param: Mode, label: "Model", range: "Stomp, Rack", sweet_spot: "try both"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "50-100 %"}
+      - {param: Width, label: "Width", range: 0..100 %, sweet_spot: "70-100 % in stereo"}
+    pitfalls:
+      - More than one button on at a time may be a combination the hardware doesn't have. Check what it does.
+    sources: [hr-models, schema]
+    tested: false
+
+  Budda Karma Chorus:
+    category: Chorus
+    role: chorus/vibrato, Budda model
+    inspired_by: Budda® Karma Chorus
+    key_params:
+      - {param: Speed, label: "Rate", range: 0.01..10 Hz, sweet_spot: "0.5-1.5 Hz (general)"}
+      - {param: Depth, label: "Depth", range: 0..100 %, sweet_spot: "30-60 %"}
+      - {param: VToggle, label: "Vibratro", range: on / off, sweet_spot: "off = chorus, on = vibrato (label typo in firmware)"}
+      - {param: Level, label: "Level", range: 0..100 %, sweet_spot: "unity"}
+    pitfalls:
+      - VibratoMix only matters with the vibrato toggle on.
+    sources: [hr-models, schema]
+    tested: false
+
+  Detune:
+    category: Chorus
+    role: static two-voice pitch detune (no LFO); wide stereo "doubled" sound
+    inspired_by: HeadRush® Original
+    key_params:
+      - {param: Detune1 / Detune2, label: "Detune 1, Detune 2", range: "-50..+50 (unit not shown, probably cents)", sweet_spot: "+7 / -7 to +12 / -12 for a classic 80s micro-shift (general)"}
+      - {param: Delay1 / Delay2, label: "Delay 1, Delay 2", range: 1..300 ms, sweet_spot: "10-25 ms, different on each side (general)"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "25-45 %"}
+      - {param: Width, label: "Width", range: 0..100 %, sweet_spot: "80-100 % (stereo)"}
+    pitfalls:
+      - Wider than a chorus but no movement. In mono it can sound phasey.
+    sources: [hr-models, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- flanger / phaser
+
+  Flanger:
+    category: Phaser/Flanger
+    role: flanger; jet sweep at high feedback, silky shimmer at low
+    inspired_by: Avid® Eleven Rack Flanger
+    key_params:
+      - {param: Rate, label: "Rate", range: 0.01..10 Hz, sweet_spot: "Shimmer: 0.1-0.4 Hz. Jet: 0.05-0.2 Hz. (general)"}
+      - {param: Depth, label: "Depth", range: 0..100 %, sweet_spot: "40-70 %. Higher = more jet-engine artefacts (hr-fx-list)."}
+      - {param: Feedback, label: "Feedback", range: -100..+100 %, sweet_spot: "Shimmer: 0 to +25 %. Jet/whoosh: +50 to +80 %. (hr-fx-list, general)"}
+      - {param: PreDelay, label: "Pre Delay", range: 0..12 ms, sweet_spot: "1-4 ms (general)"}
+    pitfalls:
+      - Negative feedback gives a hollower sound; the sign matters.
+      - HeadRush says it "works well when positioned before or after the amplifier" (hr-fx-list).
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  AIR Flanger:
+    category: Phaser/Flanger
+    role: stereo flanger (Pro Tools AIR), sync-able
+    inspired_by: AIR® Flanger (Plug-in)
+    key_params:
+      - {param: Rate, label: "Rate", range: 0.1..10 Hz (squared), sweet_spot: "0.1-0.5 Hz (general)"}
+      - {param: Depth, label: "Depth", range: 0..100 %, sweet_spot: "40-70 % (general)"}
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "0-30 % for chorus-like shimmer; 60 %+ for jet (general)"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "40-60 %"}
+    pitfalls:
+      - Synced rates (Rate_Synced) only apply with Sync on.
+    sources: [hr-models, schema]
+    tested: false
+
+  Square-Phase:
+    category: Phaser/Flanger
+    role: one-knob 4-stage phaser, the funk/disco "swoosh"
+    inspired_by: MXR® Phase 90
+    key_params:
+      - param: Speed
+        label: Rate
+        range: 0.2..10 Hz (squared)
+        sweet_spot: "Slow swirl: 0.3-0.8 Hz. Funk rhythm: 1-2 Hz. Or Sync on and Speed_Synced 1/2-1 bar. (general)"
+    pitfalls:
+      - Only one knob, so the depth is fixed. For a gentler phase use Stone Phaser or Tron Phaser with Mix.
+      - Before a dirty amp it gets more pronounced, which is the classic Van Halen-era placement. (general)
+    sources: [hr-models, schema]
+    tested: false
+
+  Orange Phaser:
+    category: Phaser/Flanger
+    role: one-knob 4-stage phaser (second Phase 90 model, with a stereo option)
+    inspired_by: MXR® Phase 90
+    key_params:
+      - {param: Rate, label: "Rate", range: 0.15..11 Hz (exponential), sweet_spot: "0.3-1.5 Hz (general)"}
+      - {param: Stereo, label: "Stereo", range: on / off, sweet_spot: "on with stereo outputs"}
+    pitfalls:
+      - >-
+        Two blocks on the official page are "inspired by" the same pedal (this and Square-Phase). The HeadRush
+        support text calls Orange Phaser a 70s analog phaser with a "deep, warm phasing effect" (hr-fx-list).
+        Compare the two by ear.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Stone Phaser:
+    category: Phaser/Flanger
+    role: 4-stage phaser with a "color" (feedback) and a mix control; the classic 70s/disco sweep
+    inspired_by: EHX® Small Stone
+    key_params:
+      - {param: Rate, label: "Rate", range: 0.1..10 Hz (exponential), sweet_spot: "0.2-1 Hz (general)"}
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "0-30 % smooth, 60 %+ the vocal 'color' sound (general)"}
+      - {param: Depth, label: "Depth", range: 0..100 %, sweet_spot: "50-80 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "50 % gives the deepest notches"}
+    pitfalls:
+      - Mix above 50 % reduces the phasing notches. 50 % is the textbook maximum effect. (general)
+    sources: [hr-models, schema]
+    tested: false
+
+  Tron Phaser:
+    category: Phaser/Flanger
+    role: lush, deep phaser; disco and French-touch sweeps
+    inspired_by: Mu-Tron® Phasor II
+    key_params:
+      - {param: Rate, label: "Rate", range: 0.1..10 Hz (exponential), sweet_spot: "0.1-0.5 Hz for slow sweeps; Sync to 1-2 bars for house (general)"}
+      - {param: Depth, label: "Depth", range: 0..100 %, sweet_spot: "60-90 %"}
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "20-50 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "50 %"}
+    pitfalls:
+      - Stereo on needs stereo outputs; in mono it may comb-filter.
+    sources: [hr-models, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- vibrato / tremolo / rotary
+
+  AIR Vibrato:
+    category: Vib/Trem/Rotary
+    role: pitch vibrato (no dry signal) with shape and stereo phase offset
+    inspired_by: AIR® Vibrato (Plug-in)
+    key_params:
+      - {param: Rate, label: "Rate", range: 0.1..12 Hz, sweet_spot: "4-6 Hz for a classic warble; 0.5-1 Hz for a seasick tape feel (general)"}
+      - {param: Depth, label: "Depth", range: 0..100 %, sweet_spot: "15-35 %. Over 50 % sounds out of tune. (general)"}
+      - {param: Shape, label: "Shape", range: 0..100 %, sweet_spot: "sine-ish (check)"}
+      - {param: Offset, label: "Phase Offset", range: 0..360 deg, sweet_spot: "0 mono; 90-180 widens in stereo"}
+    pitfalls:
+      - The on-screen "Rate" is the synced Rate_Synced; free Rate (Hz) is used when Sync is off.
+    sources: [hr-models, schema]
+    tested: false
+
+  Tremolo:
+    category: Vib/Trem/Rotary
+    role: volume tremolo with variable shape, sync-able
+    inspired_by: Boss® TR-2 Tremolo
+    key_params:
+      - {param: Rate / Rate_Synced, label: "Rate", range: "0.1..12 Hz / note values", sweet_spot: "Sync to 1/8 or 1/16 for rhythmic pop; 4-6 Hz free (general)"}
+      - {param: Depth, label: "Depth", range: 0..100 %, sweet_spot: "40-70 %; 100 % for choppy 'How Soon Is Now' pulses (general)"}
+      - {param: Shape, label: "Shape", range: 0..100 %, sweet_spot: "Smooth (triangle) for the How Soon Is Now style; Guitar World's tone tip suggests a triangle rather than square wave on a TR-2 (gw-how-soon)"}
+      - {param: Offset, label: "Phase Offset", range: 0..360 deg, sweet_spot: "180 = left/right alternate (panner-like) in stereo"}
+    pitfalls:
+      - The on-screen "Rate" shows the synced value; free Rate is used with Sync off.
+    sources: [hr-models, gw-how-soon, schema]
+    tested: false
+
+  Tube Tremolo:
+    category: Vib/Trem/Rotary
+    role: amp-style tremolo with tube saturation
+    inspired_by: Revalver™ Original (Plug-in)
+    key_params:
+      - {param: Rate, label: "Rate", range: 0.01..10 Hz (squared), sweet_spot: "3-6 Hz (general)"}
+      - {param: Depth, label: "Depth", range: 0..100 %, sweet_spot: "40-80 %"}
+      - {param: Saturation, label: "Saturation", range: 0..100 %, sweet_spot: "0-30 % for cleans"}
+    pitfalls:
+      - Saturation adds level as well as grit. Compare at equal loudness.
+    sources: [hr-models, schema]
+    tested: false
+
+  Rotary:
+    category: Vib/Trem/Rotary
+    role: rotating-speaker (Leslie-type) simulation with several cabinet types
+    inspired_by: AIR® Rotary Module (Plug-in)
+    key_params:
+      - {param: Speed, label: "Speed", range: "Slow, Fast", sweet_spot: "Slow = chorale, Fast = tremolo; switch on a footswitch"}
+      - {param: Cabinet, label: "Cabinet", range: "120, 122, 21H, Foam Drum, Rover, Memphis, Wolf, Watery", sweet_spot: "122 is the classic organ cab number (general)"}
+      - {param: Balance, label: "Balance", range: -100..+100 %, sweet_spot: "Blend of upper/lower rotor (hr-fx-list); 0 to start"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "60-100 %"}
+    pitfalls:
+      - Move=Stop with StopMode=Brake parks the rotor and the sound stops moving.
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- pitch
+
+  Octaves:
+    category: Pitch
+    role: analog-style sub-octave (one and two octaves down), monophonic
+    inspired_by: Boss® OC-2 Octave
+    key_params:
+      - {param: OctaveA, label: "Octave 1", range: 0..100 %, sweet_spot: "-1 octave level. Prince's Let's Go Crazy OC-2 had Oct 1 at 6.5 (gw-lets-go-crazy): about 65 %."}
+      - {param: OctaveB, label: "Octave 2", range: 0..100 %, sweet_spot: "-2 octave level. Same article: Oct 2 at 10, about 100 %."}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "Dry level. Same article: Direct at 7, about 70 %."}
+    pitfalls:
+      - Monophonic like the original. Chords glitch; play single notes and use the neck pickup. (general)
+      - The mapping from the article's knob numbers to % assumes a linear taper. Unverified.
+    sources: [hr-models, gw-lets-go-crazy, schema]
+    tested: false
+
+  Octaves Up:
+    category: Pitch
+    role: octave-up voices
+    inspired_by: HeadRush® Original
+    key_params:
+      - {param: OctaveA, label: "Octave 1", range: 0..100 %, sweet_spot: "+1 octave level (assumed from name), 30-60 %"}
+      - {param: OctaveB, label: "Octave 2", range: 0..100 %, sweet_spot: "+2 octave level, 0-30 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "dry level, 70-100 %"}
+    pitfalls:
+      - High octaves get thin and glassy. Good for organ/synth-like electro leads.
+    sources: [hr-models, schema]
+    tested: false
+
+  Wham:
+    category: Pitch
+    role: whammy-style pitch shift, usually on the expression pedal
+    inspired_by: Digitech® Whammy (Classic)
+    key_params:
+      - {param: Mode, label: "Mode", range: "+2 Oct, +1 Oct, +5th, +4th, -2nd, -4th, -5th, -1 Oct, -2 Oct, Dive", sweet_spot: "+1 Oct for dive-up squeals; -2nd for detune effects (general)"}
+      - {param: Pitch, label: "Pitch", range: 0..100 %, sweet_spot: "The pedal position: 0 % = no shift, 100 % = the full interval"}
+      - {param: Offset, label: "Offset", range: 0..100 %, sweet_spot: "unknown, check by ear"}
+    pitfalls:
+      - Classic mode is monophonic-ish and glitches on chords. Use Chord Wham for polyphonic material.
+    sources: [hr-models, schema]
+    tested: false
+
+  Chord Wham:
+    category: Pitch
+    role: polyphonic whammy with built-in delay (pitch-shifted echoes)
+    inspired_by: Digitech® Whammy (Poliphonic)   # sic
+    key_params:
+      - {param: Mode, label: "Mode", range: "+2 Oct ... -2 Oct, Dive", sweet_spot: "+1 Oct, -1 Oct"}
+      - {param: Pitch, label: "Pitch", range: 0..100 %, sweet_spot: "expression controlled"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "100 % for full shift, 50 % for an octave-doubled sound"}
+      - {param: Delay / Fdbk, label: "Delay, Fdbk", range: "0..2000 ms / 0..65 %", sweet_spot: "Delay 0 ms for a pure whammy"}
+    pitfalls:
+      - A non-zero Delay adds echoes. Rigs that use it as a whammy should keep Delay at 0.
+    sources: [hr-models, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- synth (pitch-tracking)
+  # Common to Hybrid, DB-33, Electric, Ambi Verb: Pitch Tracking settings (PPTMono Poly/Mono,
+  # PPTRange, PPTInGain -18..+18 dB, Note-On / Note-Off thresholds). Tracking is the first thing
+  # to fix when a synth glitches: clean signal, before any drive, neck pickup, play cleanly.
+
+  Hybrid:
+    category: Synth
+    role: guitar-to-synth (pitch-tracked oscillators, filter with envelope, LFO, arpeggiator)
+    inspired_by: HeadRush® Original   # official name "Hybrid Synth"
+    key_params:
+      - param: Shape
+        label: Shape
+        range: Saw, Square, Super Saw 1/2, Super Squr 1/2, Saw/Square Sync (LFO/Env), ...
+        sweet_spot: Saw or Super Saw for Daft Punk-style leads; Square for hollow bass/arp. (general)
+      - param: Cutoff / Reso / FiltDepth
+        label: Cutoff, Resonance, Env Depth
+        range: 0..100 % each
+        sweet_spot: "Cutoff 30-50 %, Reso 20-40 %, Env Depth 40-70 % for a plucky 'filter disco' synth (general)"
+      - param: DryVol / SynthVol
+        label: Dry Vol, Synth Vol
+        range: 0..100 % each
+        sweet_spot: "Dry 0-40 % + Synth 70-100 % for synth-forward; layered: both around 60 %"
+      - param: PPTMono
+        label: Pitch Tracking > Mode
+        range: Poly, Mono
+        sweet_spot: Mono for single-note leads (tracks better); Poly for chords
+    pitfalls:
+      - Put it first in the chain (before compression and drive) so the tracker gets a clean, dynamic signal. (general)
+      - The arpeggiator (ArpOn) with Sync=Off ignores the tempo. Use BPM or Beat for songs.
+      - Octave -2 with Shape Saw can overload the output. Check the level.
+    sources: [hr-models, schema]
+    tested: false
+
+  DB-33:
+    category: Synth
+    role: pitch-tracked tonewheel organ with drawbars, percussion, vibrato/chorus and rotary
+    inspired_by: HeadRush® Original   # official name "DB-33 Organ"
+    key_params:
+      - {param: Drawbar1..9, label: "16' ... 1'", range: 0..8 each, sweet_spot: "888000000 (first three out) is the classic full organ registration (general)"}
+      - {param: Perc, label: "Perc", range: "Off, 2nd/3rd Soft/Full", sweet_spot: "3rd Soft for a percussive funk organ stab (general)"}
+      - {param: RotOn / RotSpeed, label: "Rotary On, Rotary Rate", range: "on/off / 0.5..9 Hz", sweet_spot: "on, about 0.8 Hz slow / 6-7 Hz fast (general)"}
+      - {param: DryVol / SynthVol, label: "Dry Vol, Synth Vol", range: 0..100 %, sweet_spot: "Dry 0-30 % for convincing organ"}
+    pitfalls:
+      - Pitch-tracked, so play cleanly. See the shared pitch-tracking note above.
+    sources: [hr-models, schema]
+    tested: false
+
+  Electric:
+    category: Synth
+    role: pitch-tracked electric piano (tine EP) with tremolo/pan
+    inspired_by: HeadRush® Original   # official name "Electric Piano"
+    key_params:
+      - {param: Drive, label: "Tine Amplitude", range: 0..100 %, sweet_spot: "40-70 %; higher = more bark (general)"}
+      - {param: PUMix / Distance / Height, label: "Pickup Mix/Distance/Height", range: 0..100 %, sweet_spot: "start at defaults; Height up = more bell"}
+      - {param: TremOn / TremMode, label: "Tremolo On, Tremolo Mode", range: "on/off, Trem/Pan", sweet_spot: "Pan, 3-5 Hz for a classic stereo EP (general)"}
+      - {param: DryVol / SynthVol, label: "Dry Vol, Synth Vol", range: 0..100 %, sweet_spot: "Dry 0-30 %"}
+    pitfalls:
+      - Pitch-tracked. See the shared note above.
+    sources: [hr-models, schema]
+    tested: false
+
+  Ambi Verb:
+    category: Synth
+    role: pitch-tracked ambient pad/reverb generator (swelling synth pad under the guitar)
+    inspired_by: HeadRush® Original
+    key_params:
+      - {param: Attack, label: "Attack", range: 0..100 %, sweet_spot: "50-80 % for swells (general)"}
+      - {param: Release, label: "Release", range: 0..100 %, sweet_spot: "60-90 %"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "40-60 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "25-50 %"}
+    pitfalls:
+      - The official page lists it under Synth, not Reverb. It tracks pitch, so it can smear on fast playing.
+    sources: [hr-models, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- delay
+  # Common: Sync on uses the *_Synced value (note lengths) and the rig/global tempo. Known gap: with
+  # Sync on, the ms value can decode as negative. Tails on lets repeats ring out after bypass or a rig change.
+
+  Tape Echo:
+    category: Delay
+    role: tape echo; warm, degrading, wobbly repeats that can self-oscillate
+    inspired_by: Maestro® Echoplex EP-3
+    key_params:
+      - param: Delay / Delay_Synced
+        label: Delay
+        range: 20..2400 ms / note values
+        sweet_spot: >-
+          Slapback 90-140 ms. Andy Summers' Walking on the Moon used an EP-3 at 330 ms, single repeat, echo as loud
+          as the dry signal (gw-walking-moon).
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "Single repeat: 0-10 %. Ambient: 35-55 %. Over about 70 % it runs away."}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "15-30 % for subtle; 50 % = equal echo and dry (gw-walking-moon)"}
+      - {param: RecordLevel / Wow, label: "Record Level, Wow", range: 0..100 %, sweet_spot: "Record Level higher = grittier (hr-fx-list); Wow 10-30 % for a vintage feel"}
+    pitfalls:
+      - Hiss on with high Feedback can make it self-oscillate even when bypassed (hr-fx-list).
+      - HeadTilt (Head alignment) darkens and smears the repeats (hr-fx-list).
+    sources: [hr-models, hr-fx-list, gw-walking-moon, schema]
+    tested: false
+
+  BBD Delay:
+    category: Delay
+    role: bucket-brigade analog delay with a chorus/vibrato mod; dark round repeats
+    inspired_by: EHX® Deluxe Memory Man
+    key_params:
+      - {param: Delay, label: "Delay", range: 32..1520 ms, sweet_spot: "300-450 ms for 80s pop leads (general)"}
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "20-40 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "20-35 %"}
+      - {param: Mode / LFODepth, label: "Mode, LFO Depth", range: "Classic, Mod / 0..100 %", sweet_spot: "Mod with Depth 20-40 % = chorused repeats, very 80s (general)"}
+    pitfalls:
+      - InputGain pushed high distorts the repeats (hr-fx-list). Use it on purpose or not at all.
+      - Hiss on plus high Feedback can self-oscillate (hr-fx-list).
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  AIR Delay:
+    category: Delay
+    role: clean digital stereo delay with feedback filter/resonance and L/R ratio
+    inspired_by: Pro Tools® AIR Delay (Plug-in)
+    key_params:
+      - {param: Delay / Delay_Synced, label: "Delay", range: "1..4000 ms / note values", sweet_spot: "1/8 dotted or 1/4 synced for pop (general)"}
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "20-40 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "15-30 %"}
+      - {param: FdbkHighCut / LoCut, label: "Feedback LPF, Highpass Freq", range: "1000..20000 Hz / 20..1000 Hz", sweet_spot: "LPF 3-5 kHz and HP 150-300 Hz keep repeats out of the way (general)"}
+    pitfalls:
+      - Ratio (-100..+100 %) offsets L and R times. 0 % = identical.
+    sources: [hr-models, schema]
+    tested: false
+
+  Dyn Delay:
+    category: Delay
+    role: stereo delay with an envelope follower (ducks repeats while you play), mono/stereo/cross/pong modes
+    inspired_by: Pro Tools® AIR Dynamic Delay (Plug-in)
+    key_params:
+      - {param: Delay / Delay_Synced, label: "Delay", range: "1..4000 ms / note values", sweet_spot: "Synced 1/8 or 1/4 (general)"}
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "20-40 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "20-35 %"}
+      - param: EnvMix
+        label: Env 2 Mix
+        range: -100..+100 %
+        sweet_spot: Negative values (-30 to -60 %) duck the echo while you play, so delay stays clean under funk/pop rhythm. (hr-fx-list)
+    pitfalls:
+      - HeadRush lists the modes Mono/Stereo/Cross/Pong (hr-fx-list), but this schema only has a Stereo on/off. The mode set may differ on the Prime.
+      - EnvRate sets how fast the envelope reacts (hr-fx-list).
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  Again Delay:
+    category: Delay
+    role: delay with built-in chorus on the repeats, diffusion and an ambience room
+    inspired_by: Revalver® Original (Plug-in)
+    key_params:
+      - {param: DelayTime / DelayTime_Synced, label: "Delay", range: "100..1000 ms / note values", sweet_spot: "300-500 ms (general)"}
+      - {param: DelayFdbk, label: "Del Feedback", range: 0..90 %, sweet_spot: "20-40 %"}
+      - {param: DelayWet, label: "Delay Mix", range: 0..100 %, sweet_spot: "20-35 %"}
+      - {param: ChorusDepth, label: "Chorus Depth", range: 0..100 %, sweet_spot: "20-40 % for a lush 80s repeat"}
+    pitfalls:
+      - On screen "Delay" is the synced value. Free DelayTime applies with Sync off.
+      - The ambience section (AmbOn) is a reverb in its own right. Don't stack it on a big reverb.
+    sources: [hr-models, schema]
+    tested: false
+
+  Budda Samsara Delay:
+    category: Delay
+    role: analog-voiced delay, Budda model
+    inspired_by: Budda® Samsara Delay
+    key_params:
+      - {param: Time, label: "Time", range: 140..640 ms, sweet_spot: "300-450 ms (general)"}
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "20-40 %"}
+      - {param: Level, label: "Mix", range: 0..100 %, sweet_spot: "20-35 %"}
+      - {param: Tone, label: "Tone", range: 0..100 %, sweet_spot: "40-60 %"}
+    pitfalls:
+      - Short range (max 640 ms). No long ambient delays.
+    sources: [hr-models, schema]
+    tested: false
+
+  M104 Analog Delay:
+    category: Delay
+    role: analog delay with drive and LFO modulation
+    inspired_by: Moog® Moogerfooger MF104M Analog Delay
+    key_params:
+      - {param: DelayTime, label: "Delay", range: 20..800 ms, sweet_spot: "250-450 ms"}
+      - {param: DelayFdbk, label: "Feedback", range: 0..90 %, sweet_spot: "20-45 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "20-35 %"}
+      - {param: Drive, label: "Drive", range: 0..100 %, sweet_spot: "0-30 % clean, more = saturated repeats"}
+    pitfalls:
+      - LFO Rate/Depth are 0..100 % with no unit.
+    sources: [hr-models, schema]
+    tested: false
+
+  Reverse Delay:
+    category: Delay
+    role: reverse (backwards) echo
+    inspired_by: Boss® DD-5
+    key_params:
+      - {param: Delay_Synced / Delay, label: "Delay", range: "note values / 5..5000 ms", sweet_spot: "1/4 or 1/2 at song tempo"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "30-60 %"}
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "0-30 %"}
+    pitfalls:
+      - Busy playing turns to mush. Use it on sparse notes and swells.
+    sources: [hr-models, schema]
+    tested: false
+
+  Stereo Doubler:
+    category: Delay
+    role: short-delay double-tracking widener
+    inspired_by: Stereo Doubler (HeadRush® Original)
+    key_params:
+      - {param: Separation, label: "Separation", range: 0.01..200 ms, sweet_spot: "10-30 ms (general)"}
+      - {param: Intensity, label: "Intensity", range: 0..100 %, sweet_spot: "40-70 %"}
+      - {param: Width, label: "Width", range: 0..100 %, sweet_spot: "100 % in stereo"}
+    pitfalls:
+      - It collapses to comb filtering in mono.
+    sources: [hr-models, schema]
+    tested: false
+
+  Time Warp:
+    category: Delay
+    role: warped, pitch-smearing ambient delay
+    inspired_by: Digitech® Space Station (Warp Mode)
+    key_params:
+      - {param: Delay, label: "Delay", range: 200..2400 ms, sweet_spot: "400-900 ms"}
+      - {param: Warp, label: "Warp", range: 0..100 %, sweet_spot: "20-60 % (check)"}
+      - {param: Feedback, label: "Feedback", range: 0..100 %, sweet_spot: "30-60 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "20-40 %"}
+    pitfalls:
+      - For ambient/electro textures, not for rhythm.
+    sources: [hr-models, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- reverb
+
+  Spring Reverb:
+    category: Reverb
+    role: amp-style spring reverb; drip and twang
+    inspired_by: Fender® Spring Reverb
+    key_params:
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "Funk/pop: 10-20 %. Surf: 35-50 %. (general)"}
+      - {param: Decay, label: "Decay", range: 1..5.4 s, sweet_spot: "1.5-2.5 s (general)"}
+      - {param: Tone, label: "Tone", range: 3.2..17 kHz, sweet_spot: "5-8 kHz. It's a high-cut, lower = darker (hr-fx-list)."}
+      - {param: DiffusionOn, label: "Diffusion", range: on / off, sweet_spot: "on smooths the 'boing' (check)"}
+    pitfalls:
+      - HeadRush's Pedalboard-era docs call this "Blackpanel Spring Reverb" (hr-fx-list).
+    sources: [hr-models, hr-fx-list, schema]
+    tested: false
+
+  AIR Reverb:
+    category: Reverb
+    role: algorithmic reverb (room/hall/chamber/church/ambient) with size and colour
+    inspired_by: Pro Tools® AIR Reverb (Plug-in)
+    key_params:
+      - {param: Mode, label: "Mode", range: "Room, Hall, Chamber, Studio, NonLinear, Church, Dense, Ambient", sweet_spot: "Room/Studio for funk; Hall/Ambient for pads"}
+      - {param: Time, label: "Time", range: 0.45..144 s (special curve), sweet_spot: "0.8-1.5 s rhythm; 3-6 s ambient"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "10-25 %"}
+      - {param: Color, label: "Color", range: 20..20000 Hz, sweet_spot: "4-8 kHz to keep the tail from fizzing (assumed high-cut)"}
+    pitfalls:
+      - The Time curve runs up to 145 s at the top of the knob. Small knob moves near the top change a lot.
+    sources: [hr-models, schema]
+    tested: false
+
+  Shimmer:
+    category: Reverb
+    role: pitch-shifted (octave) reverb; angelic pads
+    inspired_by: Shimmer Reverb (Headrush® Original)
+    key_params:
+      - {param: Interval, label: "Interval", range: "-2 Oct, -1 Oct, +1 Oct, +2 Oct", sweet_spot: "+1 Oct (general)"}
+      - {param: ReverbTime, label: "Reverb Time", range: 0..100 %, sweet_spot: "60-90 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "20-40 %"}
+      - {param: HighCut, label: "High Cut", range: 500..2000 Hz, sweet_spot: "1500-2000 Hz; low values make it dark"}
+    pitfalls:
+      - The Delay param is the pre-delay (label Pre-Delay), up to 4 s.
+    sources: [hr-models, schema]
+    tested: false
+
+  Party Verb:
+    category: Reverb
+    role: particle/pitch reverb with harmonised and warped modes
+    inspired_by: HeadRush® Original (Particle Reverb)
+    key_params:
+      - {param: Mode, label: "Mode", range: "Pure Verb, Minor/Major Third, Fourth, Fifth, Octave Up/Down, Triad, Power Chord, Warp ...", sweet_spot: "Pure Verb or Octave Up for pads"}
+      - {param: Time, label: "Time", range: 0..100 %, sweet_spot: "50-80 %"}
+      - {param: Mix, label: "Mix", range: 0..100 %, sweet_spot: "20-40 %"}
+      - {param: Damp, label: "Damp", range: 0..100 %, sweet_spot: "40-60 %"}
+    pitfalls:
+      - Harmonised modes impose a key. A major third over a minor chord clashes.
+    sources: [hr-models, schema]
+    tested: false
+
+  C-Verb:
+    category: Reverb
+    role: convolution reverb from an IR file (rooms, plates, spaces)
+    inspired_by: HeadRush® Original   # official name "C Verb"
+    key_params:
+      - {param: ReverbFile, label: "Reverb File", range: file on the device, sweet_spot: "50+ included IRs (hr-manual)"}
+      - {param: Mix, label: "Wet", range: -30..+6 dB, sweet_spot: "-18 to -10 dB"}
+      - {param: Dry, label: "Dry", range: -128..0 dB, sweet_spot: "0 dB"}
+      - {param: HighPassFrequency / LowPassFrequency, label: "High Pass, Low Pass", range: "25..500 Hz / 1000..10000 Hz", sweet_spot: "HP 150-250 Hz, LP 5-7 kHz"}
+    pitfalls:
+      - Only one C-Verb per rig. CPU use grows with IR length (max 10 s) (hr-manual).
+      - Wet is in dB, not %.
+    sources: [hr-models, hr-manual, schema]
+    tested: false
+
+  # ---------------------------------------------------------------- amps / cabs / IR / captures
+
+  ReValver Amp:
+    category: Revalver amp models
+    role: amp model from the ReValver library (more high-gain and Peavey/Budda/Engl voicings)
+    inspired_by: ""   # depends on the selected model, see `models`
+    models:           # Type -> official "Inspired by" (hr-models); blank = not on the official list
+      "62 BluesMaker": "Marshall® BluesBreaker"
+      "64 Fox AC30": "Vox® AC30"
+      "72 Basic 100 Bass": "Fender®Bassman 100 (Bass Channel)"
+      "72 Basic 100 Both BG": "Fender® Bassman 100 (Bass and Normal Channel)"
+      "72 Basic 100 Guitar": "Fender® Bassman 100 (Normal Channel)"
+      "90 Michael ACM 900": ""
+      "92 Flathill Dual Ch1 Normal": "Mesa Boogie® Dual Rectifier (Channel 1 - Clean)"
+      "92 Flathill Dual Ch1 Clean": "Mesa Boogie® Dual Rectifier (Channel 1 - Clean)"
+      "92 Flathill Dual Ch1 Modern": "Mesa Boogie® Dual Rectifier (Channel 1 - Clean)"
+      "92 Flathill Dual Ch2 Normal": "Mesa Boogie® Dual Rectifier (Channel 2 - Normal)"
+      "92 Flathill Dual Ch2 Vintage": "Mesa Boogie® Dual Rectifier (Channel 2 - Normal)"
+      "99 Peavey Classic 30 Ch1": "Peavey® Classic 30 (Channel 1)"
+      "99 Peavey Classic 30 Ch2": "Peavey® Classic 30 (Channel 2)"
+      "03 Herr Demon Ch1": "Diezel® Herbert (Channel 1)"
+      "03 Herr Demon Ch2": "Diezel® Herbert (Channel 2)"
+      "03 Herr Demon Ch3": "Diezel® Herbert (Channel 3)"
+      "04 Hangar 18 LH1000": "Hartke® LH1000"
+      "05 Redhot AD30TC Ch1": "Orange® AD30HTC (Clean Channel)"
+      "05 Redhot AD30TC Ch2": "Orange® AD30HTC (Dirty Channel)"
+      "05 Peavey 6505 Clean": "Peavey® 6505+ (Clean Channel)"
+      "05 Peavey 6505 Crunch": "Peavey® 6505+ (Crunch Channel)"
+      "05 Peavey 6505 Lead": "Peavey® 6505+ (Lead Channel)"
+      "05 Peavey 6505+ Clean": "Peavey® 6505+ (Clean Channel)"
+      "05 Peavey 6505+ Crunch": "Peavey® 6505+ (Crunch Channel)"
+      "05 Peavey 6505+ Lead": "Peavey® 6505+ (Lead Channel)"
+      "09 Peavey 3120 Clean": "Peavey® 3120 (Clean Channel)"
+      "09 Peavey 3120 Rhythm": "Peavey® 3120 (Rhythm Channel)"
+      "09 Peavey 3120 Lead": "Peavey® 3120 (Lead Channel)"
+      "09 Peavey Masterpiece 50 Clean": "Peavey® Masterpiece 50 (Clean Channel)"
+      "09 Peavey Masterpiece 50 Lead": "Peavey® Masterpiece 50 (Lead Channel)"
+      "09 Peavey Sensation 20": "Peavey® Sensation 20"
+      "09 Budda SD II Rhythm": "Budda® Superdrive II (Rhythm Channel)"
+      "09 Budda SD II Drive": "Budda® Superdrive II (Drive Channel)"
+      "10 Budda V20 Rhythm": "Budda® Superdrive V20 (Rhythm Channel)"
+      "10 Budda V20 Drive": "Budda® Superdrive V20 (Drive Channel)"
+      "11 Angel PB II Clean": "Engl® Powerball II (Clean Channel)"
+      "11 Angel PB II Crunch": "Engl® Powerball II (Crunch Channel)"
+      "11 Angel PB II Lo-Lead": "Engl® Powerball II (Lo-Lead Channel)"
+      "11 Angel PB II Hi-Lead": "Engl® Powerball II (Hi-Lead Channel)"
+      "11 Peavey Triple XXX II Clean": "Peavey® Triple XXX II (Clean Channel)"
+      "11 Peavey Triple XXX II Rhythm": "Peavey® Triple XXX II (Rhythm Channel)"
+      "11 Peavey Triple XXX II Lead": "Peavey® Triple XXX II (Lead Channel)"
+      "13 Peavey ValveKing II Clean": "Peavey® ValveKing II (Clean Channel)"
+      "13 Peavey ValveKing II Lead": "Peavey® ValveKing II (Lead Channel)"
+      "14 Peavey Custom Lite 20": "Peavey® Custom Lite 20"
+      "25 ON-1 Clean": "HeadRush® Original"
+      "25 ON-1 Crunch": "HeadRush® Original"
+      "25 ON-1 Lead": "HeadRush® Original"
+    key_params:
+      - {param: Type, label: "Model", range: 48 models (see `models`), sweet_spot: "Clean funk: 99 Peavey Classic 30 Ch1, 72 Basic 100 Guitar; chimey pop: 64 Fox AC30 (general)"}
+      - {param: GainA, label: "Pre Gain", range: 0..100 %, sweet_spot: "Clean: 20-40 %"}
+      - {param: Treble / Mid / Bass, label: "High, Mid, Low", range: 0..100 %, sweet_spot: "as for Amp"}
+      - {param: Master, label: "Post Gain", range: 0..100 %, sweet_spot: "level/power-amp drive"}
+    pitfalls:
+      - Labels change with the model even more than in Amp (GainA/B/C, Bright2 = "Channel I", Tremolo2 = "Channel II" on some).
+      - "90 Michael ACM 900 is not on the official model list, so its origin is blank."
+      - Pair with a ReValver Cab or an IR.
+    sources: [hr-models, schema]
+    tested: false
+
+  ReValver Cab:
+    category: Revalver cabs
+    role: cabinet + mic from the ReValver library, with mic distance, room ambience and EQ
+    inspired_by: ""   # depends on CabType / MicType
+    models:           # CabType -> official "Inspired by" (hr-models)
+      "Angel 412 Slant": "Engl® 4x12 (Slant)"
+      "Angel Classic 210 Combo": "Engl® Classic 2x10 (Combo)"
+      "Angel Retro 412 Straight": "Engl® Retro 4x12 (Straight)"
+      "Angel Standard 412 Straight": "Engl® Standard 4x12 (Straight)"
+      "Budda 112 Closed Back": "Budda® 1x12 (Closed Back)"
+      "Budda 112 Open Back": "Budda® 1x12 (Open Back)"
+      "Budda 212 Closed Back": "Budda® 2x12 (Closed Back)"
+      "Budda 212 Open Back Combo": "Budda® 2x12 (Open Back Combo)"
+      "Budda 212 Open Back": "Budda® 2x12 (Open Back)"
+      "Budda 412": "Budda® 4x12"
+      "Budda V20 112 Open Back": "Budda® V20 1x12 (Open Back)"
+      "Cali Basic 215 (B)": "Fender® Bass 2x15 (Bottom Speaker)"
+      "Cali Basic 215 (T)": "Fender® Bass 2x15 (Top Speaker)"
+      "Cali Basic 410": "Fender® Bass 4x10"
+      "California Twin 212 Combo": "Fender® Twin 2x12 Combo"
+      "Doc's Best 212 (B)": "Thiel® Ported 2x12 (Bottom Speaker)"
+      "Doc's Best 212 (Room)": "Thiel® Ported 2x12 (Room)"
+      "Doc's Best 212 (T)": "Thiel® Ported 2x12 (Top Speaker)"
+      "Flathill 412": "Mesa Boogie® 4x12"
+      "Flathill 412 Angled (BR)": "Mesa Boogie® 4x12 Angled (Bottom-Right Speaker)"
+      "Flathill 412 Angled (TL)": "Mesa Boogie® 4x12 Angled (Top-Left Speaker)"
+      "Flathill Studio 412 (BR)": "Mesa Boogie® Studio 4x12 (Bottom-Right Speaker)"
+      "Flathill Studio 412 (TL)": "Mesa Boogie® Studio 4x12 (Top-Left Speaker)"
+      "Flathill Texas 212 Combo": "Mesa Boogie® Texas 2x12 (Combo)"
+      "Flathill V Mark 112 Combo": "Mesa Boogie® V Mark 1x12 (Combo)"
+      "Fox AC30 212 Open Back": "Vox® AC30 2x12 (Open Back)"
+      "Hangar18 Drive 410 (BR)": "Hartke® 4x10 (Bottom-Right Speaker)"
+      "Hangar18 Drive 410 (TL)": "Hartke® 4x10 (Top-Left Speaker)"
+      "Hangar18 XL 4.5": "Hartke® XL 4.5"
+      "Jarnmalm 412 (BL)": "Revalver® Custom 4x12 (Bottom-Left Speaker)"
+      "Jarnmalm 412 (BR)": "Revalver® Custom 4x12 (Bottom-Right Speaker)"
+      "Jarnmalm 412 (TL)": "Revalver® Custom 4x12 (Top-Left Speaker)"
+      "Jarnmalm 412 (TR)": "Revalver® Custom 4x12 (Top-Right Speaker)"
+      "JIM Vintage 112": "Revalver® Custom 1x12 (Vintage)"
+      "Michael 1960A 412": "Marshall® 1960A 4x12"
+      "Michael ACM800 212 Combo (L)": "Marshall® JCM800 2x12 (Combo, Left Speaker)"
+      "Michael ACM800 212 Combo (R)": "Marshall® JCM800 2x12 (Combo, Right Speaker)"
+      "Michael Bluesmaker 212 Open Back": "Marshall® Bluesbreaker 2x12 Open Back"
+      "Peavey 430A 412": "Peavey® 430A 4x12"
+      "Peavey 6505 112 Combo": "Peavey® 6505 1x12 (Combo)"
+      "Peavey 6505 212 Combo": "Peavey® 6505 2x12 (Combo)"
+      "Peavey 6505 412": "Peavey® 6505 4x12"
+      "Peavey 6505 412 Prototype": "Peavey® 6505 4x12 (Prototype)"
+      "Peavey Classic 112 Combo": "Peavey® Classic 1x12 (Combo)"
+      "Peavey Classic 412": "Peavey® Classic 4x12"
+      "Peavey Classic 50 212 Combo (L)": "Peavey® Classic 50 2x12 (Combo, Left Speaker)"
+      "Peavey Classic 50 212 Combo (R)": "Peavey® Classic 50 2x12 (Combo, Right Speaker)"
+      "Peavey Delta Blues 115": "Peavey® Delta Blues 1x15"
+      "Peavey Delta Blues 210": "Peavey® Delta Blues 2x10"
+      "Peavey Pro 410": "Peavey® Pro 4x10"
+      "Peavey TVX 410": "Peavey® TVX 410"
+      "Peavey Sensation 20 112 Combo": "Peavey® Sensation 20 1x12 (Combo)"
+      "Peavey ValveKing 112 Combo": "Peavey® ValveKing 1x12 (Combo)"
+      "Peavey ValveKing 412 (BL)": "Peavey® ValveKing 4x12 (Bottom-Left Speaker)"
+      "Peavey ValveKing 412 (BR)": "Peavey® ValveKing 4x12 (Bottom-Right Speaker)"
+      "Peavey ValveKing 412 (TL)": "Peavey® ValveKing 4x12 (Top-Left Speaker)"
+      "Peavey ValveKing 412 (TR)": "Peavey® ValveKing 4x12 (Top-Right Speaker)"
+      "Peavey Windsor 412 Straight": "Peavey® Windsor 4x12 (Straight)"
+      "Randy 412": "Randall® 4x12"
+      "Redhot PPC 112": "Orange® PPC 1x12"
+      "Redhot PPC 212": "Orange® PPC 2x12"
+      "Redhot PPC 412": "Orange® PPC 4x12"
+      "Redhot Vintage 412 (BR)": "Orange® Vintage 4x12 (Bottom Right Speaker)"
+      "Redhot Vintage 412 (TL)": "Orange® Vintage 4x12 (Top Left Speaker)"
+      "SV810": "Ampeg® SVT 8x10"
+      "SW Giant 410": "SWR® Giant 4x10"
+      "VHIII 412": "EVH® 4x12"
+    mics:             # MicType -> official "Inspired by" (hr-models); "Rezlo" is spelled "Rezio" on the official page
+      "4047 SV (LC)": "Audio-Technica® AT4047/SV (Low Cut)"
+      "4047 SV": ""
+      "4060": "Audio-Technica® AT4060"
+      "414B (150Hz C)": "AKG® C414B (Cardioid, 150Hz Bass Cut)"
+      "414B (150Hz O)": "AKG® C414B (Omnidirecitonal, 150Hz Bass Cut)"
+      "414B (75Hz C)": "AKG® C414B (Cardioid, 75Hz Bass Cut)"
+      "414B (75Hz O)": "AKG® C414B (Omnidirecitonal, 75Hz Bass Cut)"
+      "414B (Card)": "AKG® C414B (Cardioid)"
+      "414B (Omni)": "AKG® C414B (Omnidirecitonal)"
+      "C 4038": "Coles® 4038"
+      "CMT 55 (C)": "Schoeps® CMT 55 (Cardioid)"
+      "CMT 55 (O)": "Schoeps® CMT 55 (Omnidirectional)"
+      "MD421 (LC1)": "Sennheiser® MD421 (Bass Roll-Off Switch 1)"
+      "MD421 (LC2)": "Sennheiser® MD421 (Bass Roll-Off Switch 2)"
+      "MD421 (LC3)": "Sennheiser® MD421 (Bass Roll-Off Switch 3)"
+      "MD421 (LCS)": "Sennheiser® MD421 (Bass Roll-Off Switch S)"
+      "MD421 (M)": "Sennheiser® MD421 (Bass Roll-Off Switch M)"
+      "R121": "Royer® 121"
+      "Rezlo": "Reslo® Ribbon Microphone"
+      "SM57": "Shure® SM57"
+      "SM58": "Shure® SM58"
+      "SM7 (LC MC)": "Shure® SM7 (Low Cut, Mid-Range Emphasis)"
+      "SM7 (LC)": "Shure® SM7 (Low Cut)"
+      "SM7 (MC)": "Shure® SM7 (Mid-Range Emphasis)"
+      "SM7": "Shure® SM7"
+      "U87 (C)": "Neumann® U87 (Cardioid)"
+      "U87 (Fig 8)": "Neumann® U87 (Figure 8)"
+      "U87 (LC C)": "Neumann® U87 (Cardioid, Bass Cut)"
+      "U87 (LC Fig 8)": "Neumann® U87 (Figure 8, Bass Cut)"
+      "U87 (LC O)": "Neumann® U87 (Omnidirecitonal"
+      "U87 (Omni)": "Neumann® U87 (Omnidirecitona)"
+    key_params:
+      - {param: CabType, label: "CabType", range: 67 cabs (see `models`), sweet_spot: "California Twin 212 Combo / Fox AC30 212 Open Back for pop cleans (general)"}
+      - {param: MicType, label: "MicType", range: 31 mics (see `mics`), sweet_spot: "SM57 bright; R121 smooth (general)"}
+      - {param: Proximity, label: "Mic Dist", range: "+3..-3 inches (reversed range)", sweet_spot: "closer = more bass (proximity effect)"}
+      - {param: Low / High, label: "Low, High", range: -16..+16 dB, sweet_spot: "High -2 to -4 dB for a Tele bridge"}
+    pitfalls:
+      - The Proximity range runs from 3.0 down to -3.0 in the schema (min > max). Decode carefully.
+      - "4047 SV is not on the official list (the official list has 4047 SV (LC) and 4047 SC), so its origin is blank."
+      - Ambience adds a room reverb inside the cab. Turn it off if you have a reverb block.
+    sources: [hr-models, schema]
+    tested: false
+
+  IR:
+    category: Cab/IR
+    role: speaker cabinet impulse response loader (2048 samples, highest quality)
+    inspired_by: ""   # depends on the IR file; the bundled HeadRush/Choptones IRs have origins on hr-models
+    key_params:
+      - {param: IR, label: "IR File", range: .wav on the device, sweet_spot: "Fender 2x12 open-back IRs for clean funk/pop (general)"}
+      - {param: HiCut, label: "HiCut", range: 500..20000 Hz, sweet_spot: "6-9 kHz (general)"}
+      - {param: LoCut, label: "LoCut", range: 20..5000 Hz, sweet_spot: "80-120 Hz (general)"}
+      - {param: Gain, label: "Gain", range: -48..+18 dB, sweet_spot: "match level with Cab"}
+    pitfalls:
+      - IR (1024) truncates the IR to save DSP (hr-manual). Bass response can suffer slightly.
+      - 300+ IRs are included onboard (hr-manual). File names are listed via FileAccess.ls, not in the catalogue.
+    sources: [hr-manual, hr-models, schema]
+    tested: false
+
+  IR (1024):
+    same_as: IR
+    note: Truncated to 1024 samples. Less DSP, slightly less accurate (hr-manual).
+
+  Neural Amp Modeler:
+    category: NAM
+    role: loads NAM captures (amps, pedals, full rigs) from TONE3000 or files
+    inspired_by: ""   # depends on the loaded capture
+    key_params:
+      - {param: Input, label: "Input", range: -20..+20 dB, sweet_spot: "Drives the capture. Raise it for single coils if the capture was made with humbuckers (general)"}
+      - {param: Output, label: "Output", range: -40..+40 dB, sweet_spot: "level only (hr-manual)"}
+      - {param: OutputMode, label: "Output Mode", range: "Raw, Calibrated, Normalize", sweet_spot: "Normalize for safe levels (hr-manual)"}
+      - {param: LightMode, label: "Mode", range: "Full, Lite", sweet_spot: "Full unless the CPU limit is hit (hr-manual)"}
+    pitfalls:
+      - Rigs with any NAM block lose reverb/delay tails on rig switching (hr-manual).
+      - Check whether the capture includes a cab. If not, add Cab/IR after it.
+    sources: [hr-manual, schema]
+    tested: false
+
+  Amp Clone:
+    category: Clone
+    role: HeadRush Amp Cloner capture (amp and cab, or pedal), with a tone stack
+    inspired_by: ""   # depends on the loaded clone
+    key_params:
+      - {param: LoadedClone, label: "Clone File", range: file, sweet_spot: ""}
+      - {param: CabOff, label: "Cab", range: "On, Off", sweet_spot: "Off to use a Cab/IR block instead (hr-manual)"}
+      - {param: Gain, label: "Gain", range: -15..+15 dB, sweet_spot: "0 dB to start"}
+      - {param: Master, label: "Master", range: -60..+12 dB, sweet_spot: "level"}
+    pitfalls:
+      - Time-based effects (flanger, chorus, delay) can't be cloned (hr-manual).
+    sources: [hr-manual, schema]
+    tested: false
+
+  SuperClone:
+    same_as: Amp Clone
+    note: >-
+      Same controls as Amp Clone but Gain is 0..100 % instead of dB. Probably the newer clone engine.
+      Not documented in the manual.
+
+  # ---------------------------------------------------------------- second instances
+  # A second copy of a block in one rig is a separate type with its own object path (Amp_2 ...).
+
+  Amp 2:
+    same_as: Amp
+  Cab 2:
+    same_as: Cab
+  BBD Delay 2:
+    same_as: BBD Delay
+  Chord Wham 2:
+    same_as: Chord Wham
+  Eleven Reverb 2:
+    same_as: Eleven Reverb
+  Tape Echo 2:
+    same_as: Tape Echo
+  Volume 2:
+    same_as: Volume

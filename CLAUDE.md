@@ -6,6 +6,7 @@ The API is undocumented; everything here was reverse-engineered from the web UI 
 
 ## Commands
 - `uv run headrush status | pair | rig | tree [--paths] | get <path> | meta <path> | set <path> k=v | call <path> <method> [args] | watch | scan`
+- `uv run headrush block [name] [--models] | recipe [name] | rate <1-5> [-n notes] [-t tag]... [-r recipe] | log [-n N] [-v]`
 - `uv run ruff check src && uv run ruff format src` (strict rules: no blind `except` without `# noqa: BLE001`, use `datetime.UTC`)
 
 ## Code map
@@ -13,6 +14,11 @@ The API is undocumented; everything here was reverse-engineered from the web UI 
 - `src/headrush/catalogue.py`: `scan()` loads every rig in turn and writes `data/catalogue.json` and `data/rigs.md`
 - `src/headrush/decode.py`: converts normalised 0..1 values to real units (ports the UI's `normalizeAlgo` curves)
 - `src/headrush/rebuild.py`: `apply_entry()` rebuilds a catalogued rig onto the loaded buffer; `diff_loaded()` verifies it
+- `src/headrush/knowledge.py`: block reference, recipes (with schema check of settings), rating log
+- `knowledge/blocks.yaml`: hand-written reference for the 101 catalogued block types. `inspired_by` is copied verbatim from the
+  official headrushfx.com Models tab and left blank when no source names it. Sweet spots marked `(general)` are unsourced judgement.
+- `knowledge/recipes/*.yaml`: style recipes in real units (funk-clean, pop-chorus, electro-filter). Quote ratios like `"6:1"`: YAML 1.1 reads 6:1 as 361
+- `data/log.jsonl`: rating log, one JSON line per `rate` (score, notes, tags, full snapshot of the loaded rig)
 - `data/catalogue.json`: snapshot of all rigs (also the only backup of rigs since overwritten on the device)
 
 ## API facts

@@ -11,7 +11,7 @@ each block does, and feedback from the user's ears.
 - `scan` builds a catalogue of all rigs, with chains, blocks, parameters and schemas for the 101 block types used.
 - Decoder to real units; rebuilding a rig from the catalogue, with verification.
 
-## Step 1: Knowledge base and rating log
+## Step 1: Knowledge base and rating log (done 2026-11-27 for the 101 catalogued blocks; 163 left)
 - `knowledge/blocks.yaml`: one entry per block type, starting with the 101 used in the catalogue, then all 264.
   For each: category/role, the real-world gear it's modelled on (only when a source says so),
   the 2–4 parameters that matter, sensible ranges, common pitfalls and a source.

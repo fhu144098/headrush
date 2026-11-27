@@ -1,0 +1,131 @@
+# Recipe: electro / French touch (Daft Punk) - filtered, phased disco guitar
+# Settings are in real units, keyed by API param name (label in comments where it differs).
+# Nothing here has been tried by ear yet (tested: false). Rate what you try with `headrush rate`.
+
+name: electro-filter
+title: French touch - filtered and phased disco guitar, with a synth variation
+targets: [Daft Punk / French touch, filter house]
+guitar: >-
+  Tele, vintage single coils. Middle or neck position: the filter needs a full signal to sweep through, and a thin
+  bridge pickup gets squeaky once the resonance is up. Play muted 16th-note disco chops as in funk-clean.
+tempo: >-
+  French house is mostly 4/4 at 110-130 BPM (wiki-french-house). Set the rig/global tempo (tap tempo) before
+  judging the synced effects. The rig Tempo field is still shown raw by this tool (Known gaps).
+
+background: >-
+  Wikipedia: "The defining characteristics of the genre are filter and phaser effects", applied to and alongside
+  late-70s/early-80s disco samples (wiki-french-house). So the recipe is a clean disco guitar run through a filter
+  and a phaser. On Get Lucky, Daft Punk wanted the Chic sound itself, and the mixer said Nile Rodgers' guitar "didn't
+  have to be processed" (wiki-get-lucky). For that song, use funk-clean as it is.
+
+chain:   # in signal order
+  - block: Gate
+    settings:
+      Threshold: -65 dB
+      Release: 60 ms
+
+  - block: DynIII Comp
+    why: >-
+      The filter sounds most like a sampled loop when the level is very even. Slower attack keeps the pick
+      click. (general)
+    settings:
+      Threshold: -28 dB
+      Ratio: "6:1"
+      Attack: 15 ms
+      Release: 120 ms
+      Knee: 6 dB
+      Gain: 8 dB            # match the level against bypass
+
+  - block: Amp
+    why: A clean blackface Twin gives a hi-fi, scooped disco clean with plenty of headroom. (general)
+    settings:
+      Type: 67 Black Duo
+      GainA: 35 %           # label "Volume"
+      Treble: 60 %
+      Mid: 45 %
+      Bass: 45 %
+      Bright: off
+
+  - block: Cab
+    settings:
+      CabType: 2x12 Black Panel Duo
+      MicType: Cond 87      # smooth, studio-like
+      OnAxis: on
+      Breakup: 0 %
+
+  - block: AIR Filter
+    why: >-
+      The filter sweep is the main French-touch gesture: a resonant low-pass opening over 4-8 bars into the drop
+      (general). Put Freq on the expression pedal for manual sweeps. For hands-free movement use the synced LFO.
+      The expression assignment has to be made on the pedal (not captured by this tool yet).
+    settings:
+      Mode: 24dB
+      Freq: 900 Hz          # starting point; sweep about 300 Hz (closed) to 6 kHz (open)
+      Reso: 45 %
+      Fat: 30 %
+      LFOSync: on
+      LFORate_Synced: Bar   # one sweep per bar; try 1/2 or 1/4 for a wobble
+      LFODepth: 0 %         # 0 = manual/expression only; 30-50 % for automatic movement
+      Mix: 100 %
+      Gain: 0 dB            # max; check the level after the resonance
+
+  - block: Tron Phaser      # Mu-Tron Phasor II inspired (hr-models)
+    why: The second defining effect (wiki-french-house). A slow synced sweep keeps it locked to the groove.
+    settings:
+      Sync: on
+      Rate_Synced: Bar
+      Depth: 75 %
+      Feedback: 35 %
+      Mix: 50 %
+      Stereo: on
+
+  - block: AIR Delay
+    settings:
+      Sync: on
+      Delay_Synced: 1/8     # dotted 1/8 if your enum has it (check the schema's Delay_Synced list)
+      Feedback: 20 %
+      Mix: 12 %
+      LoCut: 250 Hz
+      FdbkHighCut: 4000 Hz
+
+  - block: AIR Reverb
+    settings:
+      Mode: Room
+      Time: 0.9 s
+      Size: 40 %
+      Mix: 10 %
+
+why_it_works: >-
+  A filter sweep changes the guitar's brightness over time, so a repeated 1-bar disco chop sounds like a
+  sampled loop being opened and closed, which is the French-touch trick (wiki-french-house). The heavy, even
+  compression makes the guitar behave like a sample. Without it, louder strums would jump out of the filter.
+  The synced phaser adds slow motion at the bar length. Delay and reverb stay low because house mixes are
+  dry and punchy. (general, apart from the cited points)
+
+tele_notes:
+  - High Reso on the bridge pickup whistles around 2-4 kHz. Use the middle position or lower Reso to about 30 %.
+  - Vintage single coils hum, and the compression at 6:1 brings that hum up. Keep the Gate on.
+
+variations:
+  - name: Get Lucky clean
+    change: >-
+      Use funk-clean unchanged. Daft Punk asked Rodgers how he got the sound from his Chic records, and the
+      mix engineer said his guitar didn't need processing (wiki-get-lucky).
+  - name: Pumping (sidechain feel)
+    change: >-
+      Add a Tremolo block at the end: Sync on, Rate_Synced 1/4, Depth 40-60 %, Shape toward a ramp. It imitates
+      the four-on-the-floor "pumping" of house compression without a sidechain. Check by ear. (general)
+  - name: Synth lead (harder Daft Punk side)
+    change: >-
+      Daft Punk "developed a harder synthetic sound" (wiki-french-house). Put Hybrid first in the chain (before
+      the comp): Shape Super Saw 1, Setup Oct 1, PPTMono Mono, Cutoff 40 %, Reso 30 %, FiltDepth 60 %,
+      DryVol 20 %, SynthVol 90 %. Bypass AIR Filter, or keep it for sweeps. Play single notes on the neck pickup.
+  - name: Robot crunch
+    change: Add 8-Bit Crush after the amp, Mode B, Resampling 0.3, Mix 35 %, Freq 4000 Hz, for a lo-fi, sampled-sounding grit.
+  - name: Envelope instead of sweep
+    change: >-
+      Replace AIR Filter with Tron Filter (Mu-Tron III inspired), Mode 12dB, Freq 300 Hz, Reso 40 %,
+      Depth 70 %. Each chop opens and closes on its own; more disco-funk than house.
+
+sources: [wiki-french-house, wiki-get-lucky, hr-models]   # see knowledge/blocks.yaml
+tested: false
