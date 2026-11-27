@@ -1,0 +1,25 @@
+[project]
+name = "headrush"
+version = "0.1.0"
+description = "Explore the HeadRush Remote Editor API"
+readme = "README.md"
+authors = [
+    { email = "francois.hulot@teale.io" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "websockets>=17.4",
+]
+
+[project.scripts]
+headrush = "headrush:main"
+
+[build-system]
+requires = ["uv_build>=0.11.23,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]
