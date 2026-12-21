@@ -1,5 +1,8 @@
 # Epic 0a: recording setup (Linux)
 
+**Status: done 2026-12-21.** A live take and its reamp match in level, tone and time (lag 0.0 ms); both clean.
+Findings and the manual pedal steps are in [setup-linux.md](setup-linux.md).
+
 Part of the plan for guitar 1 (see [plan.md](plan.md)). Pedal setup and verified facts: [setup-linux.md](setup-linux.md).
 
 ## Goal

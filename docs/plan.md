@@ -18,10 +18,11 @@ Who does what: me = ears and taste; Claude = knowledge and hands; the USB record
 
 ## What exists
 REST/WebSocket client and CLI, rig catalogue, decoder/encoder in real units, rebuild, sessions
-(`try`/`tweak`/`undo`/`restore`/`save-as`), block reference (101 blocks), recipes, rating log. See CLAUDE.md.
+(`try`/`tweak`/`undo`/`restore`/`save-as`), block reference (101 blocks), recipes, rating log, USB audio
+(`record`, `record --reamp`, `latency`). See CLAUDE.md.
 
 ## Epics for guitar 1
-- **0a. Recording setup (Linux)**: 4-in/4-out USB audio at 48 kHz, record live ch 1–4, reamp a WAV, measure round-trip delay,
+- **0a. Recording setup (Linux)**, **done 2026-12-21**: 4-in/4-out USB audio at 48 kHz, record live ch 1–4, reamp a WAV, measure round-trip delay,
   list manual pedal steps. Done when one command records 10 s (dry + processed) and the same command can reamp that dry track.
   Spec: [epic-0a.md](epic-0a.md).
 - **0b. Toolbox gaps**: only tools a later step needs. Prove first: load a NAM capture (`LoadedClone`) and get Tone3000 captures
@@ -50,7 +51,8 @@ REST/WebSocket client and CLI, rig catalogue, decoder/encoder in real units, reb
 - Tooling can eat the project: time-box epics, keep first versions thin.
 - Reverse-engineered API; firmware may break it. The manual is v4.0.0, the pedal runs 5.1+: check USB facts on the pedal.
 - Reamp enters after the guitar input: no pickup interaction, noise floor or volume roll-back. Gate checks need live dry recordings with real silence.
-- USB 1/2 may differ from the headphones (Global EQ?); the Bluetooth backing track probably isn't recorded.
+- USB 1/2 may differ from the headphones: Global EQ is flat, so probably not; takes played back through the pedal at the
+  desktop volume (40 %) sound dull because they're 24 dB quieter. The Bluetooth backing track probably isn't recorded.
 
 ## Later (not planned until an epic needs it)
 - MCP server (decide at the retrospective).
