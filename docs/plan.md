@@ -29,7 +29,7 @@ REST/WebSocket client and CLI, rig catalogue, decoder/encoder in real units, reb
 - **0b. Toolbox gaps**, **done 2026-12-21**: only tools a later step needs. Prove first: load a NAM capture (`LoadedClone`) and get Tone3000 captures
   onto the pedal. Then: test undo/restore on the pedal, list captures/IRs (`FileAccess.ls`), setlist per guitar,
   footswitch/looper assignments, tone card file. Spec: [epic-0b.md](epic-0b.md).
-- **1. References**: guitar-only sounds I like, per guitar, in `references/<guitar>/` (WAVs from samplefocus.com; the display
+- **1. References**, **done 2026-12-21** ([epic-1.md](epic-1.md)): guitar-only sounds I like, per guitar, in `references/<guitar>/` (WAVs from samplefocus.com; the display
   name comes from the file name, see `refs`), plus optionally what I like in each (`notes.yaml`). They are mixed: a direction, not an exact target.
 - **2. Guitar profile**: dry recordings (silence, standard riff, soft/hard) → gate, input gain, pickup character.
 - **3. Baselines**: one tone per reference, rig named after it (`JM <display name>`, in setlist `G1 Jazzmaster`). A quality check

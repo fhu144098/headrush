@@ -4,7 +4,7 @@ Python (uv) client for the HeadRush Prime "Remote Editor" API at `http://headrus
 The API is undocumented; everything here was reverse-engineered from the web UI bundle
 (`/static/js/main.*.js`). Goal, epics and decisions: [docs/plan.md](docs/plan.md)
 (build a tool only when a named step in a later epic needs it). Epic 0a (recording setup) is done: [docs/epic-0a.md](docs/epic-0a.md), USB audio setup: [docs/setup-linux.md](docs/setup-linux.md).
-Epic 0b (toolbox gaps) is done: [docs/epic-0b.md](docs/epic-0b.md). Next: 1 (references) and 2 (guitar profile), see the plan.
+Epic 0b (toolbox gaps) is done: [docs/epic-0b.md](docs/epic-0b.md). Epic 1 (references): [docs/epic-1.md](docs/epic-1.md). Next: 2 (guitar profile), see the plan.
 
 ## Commands
 - `uv run headrush status | pair | rig | tree [--paths] | get <path> | meta <path> | set <path> k=v | call <path> <method> [args] | watch | scan`
