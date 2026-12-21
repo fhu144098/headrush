@@ -1,4 +1,4 @@
-# headrush — building tones per guitar and practice role on a HeadRush Prime pedal
+# headrush — building tones per guitar on a HeadRush Prime pedal
 
 Python (uv) client for the HeadRush Prime "Remote Editor" API at `http://headrushflexprime.local./`.
 The API is undocumented; everything here was reverse-engineered from the web UI bundle
@@ -17,6 +17,8 @@ Epic 0b (toolbox gaps) is done: [docs/epic-0b.md](docs/epic-0b.md). Next: 1 (ref
   `tweak`/recipes accept a capture or IR by bare name (`LoadedClone=Fortin_TS9_1`); a file not on the pedal is refused.
 - Setlists and cards: `setlist` (list, `ours` = made here) | `setlist new <name>` | `setlist add <rig> [--to <setlist>]` (only
   setlists this tool created) | `card <guitar> [-w words]` (writes `knowledge/tones/<guitar>/<rig>.md` for the loaded rig)
+- References (Epic 1): `refs [guitar]` lists `references/<guitar>/*.wav` with display names from the file name
+  (`clean-electric-guitar_116bpm_B_major.wav` -> "Clean electric guitar", 116 bpm, B major); what I like goes in `references/<guitar>/notes.yaml`
 - Audio (pedal USB mode Live for `record`, Reamp for the last two; playback asks `[y/N]`):
   `record --seconds 10 --out <take>/ | record --reamp <take>/dry.wav --out <take2>/ | latency`
 - `uv run ruff check src && uv run ruff format src` (strict rules: no blind `except` without `# noqa: BLE001`, use `datetime.UTC`)
@@ -38,6 +40,7 @@ Epic 0b (toolbox gaps) is done: [docs/epic-0b.md](docs/epic-0b.md). Next: 1 (ref
 - `src/headrush/files.py`: files on the pedal (recursive `ls`), `PedalFiles.resolve_settings()` (bare name -> full path, used by
   `tweak`/`try`), TONE3000 `search()`/`get()`. Models seen by search are cached in `data/captures.json` (`get` needs their URL)
 - `src/headrush/setlists.py`: `new()`/`add()`; registry of our setlists in `data/setlists.json`, backups before each edit in `data/setlists/`
+- `src/headrush/references.py`: reference sounds per guitar, `parse_name()` (samplefocus file names), `listing()`
 - `src/headrush/cards.py`: tone cards. Re-running regenerates only the Chain section
 - `src/headrush/audio.py`: USB audio (Epic 0a). Finds the device by name via PipeWire's JACK interface; `record()` writes
   `processed.wav` (in 1/2), `dry.wav` (in 3/4) and `take.json` (levels, clipping, dropouts); `reamp()` plays a dry track on
