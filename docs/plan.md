@@ -27,7 +27,7 @@ REST/WebSocket client and CLI, rig catalogue, decoder/encoder in real units, reb
   Spec: [epic-0a.md](epic-0a.md).
 - **0b. Toolbox gaps**: only tools a later step needs. Prove first: load a NAM capture (`LoadedClone`) and get Tone3000 captures
   onto the pedal. Then: test undo/restore on the pedal, list captures/IRs (`FileAccess.ls`), setlist per guitar,
-  footswitch/looper assignments (loop roles), tone card file.
+  footswitch/looper assignments (loop roles), tone card file. Spec: [epic-0b.md](epic-0b.md) (draft).
 - **1. References**: 2–3 guitar-only MP3s per role, plus what I like in each. Doesn't wait for 0a.
   MP3s cut above ~16 kHz and are mixed: a direction, not an exact target.
 - **2. Guitar profile**: dry recordings (silence, standard riff, soft/hard) → gate, input gain, pickup character.
