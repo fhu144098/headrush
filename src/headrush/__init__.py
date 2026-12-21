@@ -102,6 +102,39 @@ def _show_session(s) -> None:
         print("  (no changes yet)")
 
 
+def _pedal_files(hr: HeadRush, recipe: str):
+    """A PedalFiles when the recipe names a file and the pedal answers, else None."""
+    import httpx
+
+    from . import knowledge
+    from .files import PedalFiles
+
+    if not knowledge.recipe_files(
+        knowledge.load_recipe(recipe), knowledge.load_block_meta()
+    ):
+        return None
+    try:
+        hr.status()
+    except httpx.HTTPError:
+        return None
+    return PedalFiles(hr)
+
+
+def _show_search(res: dict) -> None:
+    print(f"{res['total']} tones, page {res['page']}/{res['total_pages']}")
+    for t in res["tones"]:
+        makes = ", ".join([m for m in t["makes"] if m][:2])
+        print(f"\ntone {t['id']}  {t['title']}")
+        print(f"  {t['gear']}  {makes}  by {t['author']}  {t['downloads']} downloads")
+        print(f"  {t['url']}")
+        for arch, models in t["models"].items():
+            for m in models:
+                print(f"    {arch} model {m['id']}: {m.get('name', '')}")
+        if not t["models"]:
+            print("    (no NAM A1/A2 model)")
+    print("\nDownload one: headrush capture get <model id> [--name NAME]")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="headrush")
     p.add_argument("--host", default=DEFAULT_HOST)
@@ -175,6 +208,31 @@ def main() -> None:
     )
     s.add_argument("name")
     s.add_argument("-y", "--yes", action="store_true")
+    s = sub.add_parser("files", help="list NAM captures or IRs on the pedal")
+    s.add_argument("kind", choices=["nam", "ir"])
+    s.add_argument("filter", nargs="?", help="only names containing this (any case)")
+    s = sub.add_parser("capture", help="TONE3000 captures: search, get")
+    csub = s.add_subparsers(dest="action", required=True)
+    c = csub.add_parser("search", help="search tones, with their A1/A2 models")
+    c.add_argument("words", nargs="+")
+    c.add_argument("--page", type=int, default=1)
+    c.add_argument("-n", type=int, default=10, help="tones per page")
+    c = csub.add_parser("get", help="download a model (id from search) to the pedal")
+    c.add_argument("model_id", type=int)
+    c.add_argument("--name", help="file name on the pedal (default: the model's name)")
+    c.add_argument("-y", "--yes", action="store_true")
+    s = sub.add_parser("setlist", help="setlists; new/add only touch our own")
+    csub = s.add_subparsers(dest="action")
+    c = csub.add_parser("new", help="create a NEW, empty setlist (name must be free)")
+    c.add_argument("name")
+    c.add_argument("-y", "--yes", action="store_true")
+    c = csub.add_parser("add", help="append a rig to a setlist this tool created")
+    c.add_argument("rig")
+    c.add_argument("--to", help="setlist name (needed when we made several)")
+    c.add_argument("-y", "--yes", action="store_true")
+    s = sub.add_parser("card", help="write/refresh the tone card of the loaded rig")
+    s.add_argument("guitar", help="e.g. jazzmaster (folder under knowledge/tones/)")
+    s.add_argument("-w", "--words", help="the 'In my words' text")
     s = sub.add_parser("log", help="show the rating log")
     s.add_argument("-n", type=int, default=20, help="last N entries")
     s.add_argument("-v", "--verbose", action="store_true", help="show block settings")
@@ -256,7 +314,61 @@ def main() -> None:
                             f"{name:<18} {knowledge.load_recipe(name).get('title', '')}"
                         )
                 else:
-                    print(knowledge.format_recipe(a.name))
+                    print(knowledge.format_recipe(a.name, _pedal_files(hr, a.name)))
+            case "files":
+                from . import files
+
+                start, ftype = files.KINDS[a.kind]
+                found = files.list_files(hr, start, ftype)
+                if a.filter:
+                    found = [f for f in found if a.filter.casefold() in f.casefold()]
+                print("\n".join(found) or "(none)")
+            case "capture":
+                from . import files
+
+                if a.action == "search":
+                    _show_search(files.search(hr, " ".join(a.words), a.page, a.n))
+                else:
+                    path = files.get(hr, a.model_id, _confirm(a.yes), a.name)
+                    print(f"on the pedal: {path}")
+                    print(
+                        f'Load it: headrush tweak "Neural Amp Modeler" "LoadedClone={path}"'
+                    )
+            case "setlist":
+                from . import setlists
+
+                if a.action == "new":
+                    res = setlists.new(hr, a.name, _confirm(a.yes))
+                    print(
+                        f"created {res['name']!r} ({res['id']}); loaded setlist now:"
+                        f" {res['loaded'] or 'All Rigs'}"
+                    )
+                elif a.action == "add":
+                    res = setlists.add(hr, a.rig, _confirm(a.yes), a.to)
+                    print(f"{res['setlist']}: {', '.join(res['rigs'])}")
+                    print(f"old setlist saved to {res['backup']}")
+                    _report({"problems": res["problems"]})
+                else:
+                    for r in setlists.listing(hr):
+                        mark = ("*" if r["loaded"] else " ") + (
+                            "ours" if r["ours"] else "    "
+                        )
+                        print(f"{mark} {r['name']:<24} {r['count']:>3} rigs")
+            case "card":
+                from . import cards, knowledge
+                from .catalogue import BLOCKS, RIGS, read_loaded_rig
+                from .session import Session
+
+                rigs = hr.props(RIGS)
+                snapshot = read_loaded_rig(hr, hr.props(BLOCKS)["ModuleTypes"])
+                s = Session(hr)
+                meta = {**knowledge.load_block_meta(), **s.metas(snapshot)}
+                path, new = cards.write_card(a.guitar, rigs, snapshot, meta, a.words)
+                print(f"{'wrote' if new else 'refreshed the chain in'} {path}")
+                if rigs.get("dirty"):
+                    print(
+                        "Note: the rig has unsaved edits; save it before relying on this card."
+                    )
             case "rate":
                 from . import knowledge
                 from .catalogue import BLOCKS, RIGS, read_loaded_rig
@@ -319,7 +431,7 @@ def main() -> None:
                 reload = True if a.reload else False if a.rebuild else None
                 res = Session(hr).restore(_confirm(a.yes), reload, a.force)
                 _report({"problems": res["problems"]})
-                if res["dirty"]:
+                if res["dirty"] and not res["problems"]:
                     print(
                         "The pedal still shows the rig as edited (chain changes set that"
                         " flag). The content matches the snapshot."

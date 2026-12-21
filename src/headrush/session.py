@@ -23,7 +23,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .catalogue import BLOCKS, RIGS, SLOTS, block_path, read_loaded_rig
+from .catalogue import BLOCKS, RIGS, SETLISTS, SLOTS, block_path, read_loaded_rig
 from .client import HeadRush
 from .decode import bpm, fmt_value, summarise_block, synced_pairs
 from .encode import encode_settings
@@ -40,6 +40,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SESSION_FILE = ROOT / "data" / "session.json"
 ARCHIVE_DIR = ROOT / "data" / "sessions"
 CATALOGUE_FILE = ROOT / "data" / "catalogue.json"
+SAVE_DIALOG = "/Evil/API/RigSaveDialog"
 
 Confirm = Callable[[str], bool]
 
@@ -73,6 +74,7 @@ class Session:
         self.data: dict | None = json.loads(path.read_text()) if path.exists() else None
         self._module_types: list[str] | None = None
         self._catalogue_meta: dict | None = None
+        self._files = None
 
     # ------------------------------------------------------------------ plumbing
     @property
@@ -112,6 +114,19 @@ class Session:
 
     def read(self) -> dict:
         return read_loaded_rig(self.hr, self.module_types())
+
+    def encode(self, settings: dict, props: dict) -> tuple[dict, list[str]]:
+        """Real units -> raw values. File params (NAM capture, IR) may be a bare file name;
+        they are resolved to the full path, and refused if the file isn't on the pedal."""
+        from .files import PedalFiles, file_params
+
+        errors: list[str] = []
+        if file_params(props) & set(settings):
+            if self._files is None:
+                self._files = PedalFiles(self.hr)
+            settings, errors = self._files.resolve_settings(settings, props)
+        raw, more = encode_settings(settings, props)
+        return raw, errors + more
 
     def _require(self) -> dict:
         if self.data is None:
@@ -228,7 +243,7 @@ class Session:
             ) from e
         meta = self.meta(block)
         props = meta.get("properties", {})
-        raw, errors = encode_settings(settings, props)
+        raw, errors = self.encode(settings, props)
         if errors:
             raise SessionError(f"{block}: " + "; ".join(errors))
         cur = next(b["params"] for b in before["blocks"] if b["block"] == block)
@@ -246,7 +261,7 @@ class Session:
         problems = check_written(block, raw, got, props)
         label = f"tweak {block}: " + ", ".join(f"{k}={v}" for k, v in settings.items())
         self._record(label, "tweak", before, after)
-        return {"lines": plan, "problems": problems, "drift": drift}
+        return {"lines": [], "problems": problems, "drift": drift}
 
     def try_recipe(self, name: str, confirm: Confirm) -> dict:
         # confirm() returning False (as a dry run does) leaves the pedal and session untouched
@@ -276,7 +291,7 @@ class Session:
                 continue
             meta = self.meta(block)
             props = meta.get("properties", {})
-            raw, errs = encode_settings(step.get("settings") or {}, props)
+            raw, errs = self.encode(step.get("settings") or {}, props)
             errors += [f"{block}.{e}" for e in errs]
             params = defaults(props, raw)
             params.update(raw)
@@ -410,10 +425,15 @@ class Session:
         if not confirm(f"Restore: {how}"):
             raise Aborted
         if reload:
+            # A dirty rig makes loadRigConfirm open the save/discard dialog on the
+            # touchscreen (2026-12-21); restore means discard, so answer it here.
             self.hr.call(RIGS, "loadRigConfirm", d["rig"]["id"], d["rig"]["sr_id"])
             deadline = time.monotonic() + 10
             while time.monotonic() < deadline:
                 time.sleep(0.3)
+                if self.hr.props(SAVE_DIALOG).get("displayDialog"):
+                    self.hr.call(SAVE_DIALOG, "discard")
+                    continue
                 r = self.hr.props(RIGS)
                 if r.get("loadedID") == d["rig"]["id"] and not r.get("dirty"):
                     break
@@ -439,9 +459,15 @@ class Session:
             raise SessionError(f"a rig named {name!r} already exists; pick a new name")
         if not self.hr.call(RIGS, "canSaveNewRig"):
             raise SessionError("the pedal says it can't save a new rig (full?)")
+        setlist = self.hr.props(SETLISTS).get("loadedName")
+        also = (
+            f"\n  The pedal has setlist {setlist!r} loaded: the new rig is appended to it too."
+            if setlist
+            else ""
+        )
         if not confirm(
             f"Save the loaded rig ({rigs.get('loadedName')!r} with this session's changes)"
-            f" as a NEW rig {name!r}"
+            f" as a NEW rig {name!r}{also}"
         ):
             raise Aborted
         ok = self.hr.call(RIGS, "saveRigAs", name, -1)

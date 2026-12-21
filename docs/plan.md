@@ -25,7 +25,7 @@ REST/WebSocket client and CLI, rig catalogue, decoder/encoder in real units, reb
 - **0a. Recording setup (Linux)**, **done 2026-12-21**: 4-in/4-out USB audio at 48 kHz, record live ch 1–4, reamp a WAV, measure round-trip delay,
   list manual pedal steps. Done when one command records 10 s (dry + processed) and the same command can reamp that dry track.
   Spec: [epic-0a.md](epic-0a.md).
-- **0b. Toolbox gaps**: only tools a later step needs. Prove first: load a NAM capture (`LoadedClone`) and get Tone3000 captures
+- **0b. Toolbox gaps**, **done 2026-12-21**: only tools a later step needs. Prove first: load a NAM capture (`LoadedClone`) and get Tone3000 captures
   onto the pedal. Then: test undo/restore on the pedal, list captures/IRs (`FileAccess.ls`), setlist per guitar,
   footswitch/looper assignments (loop roles), tone card file. Spec: [epic-0b.md](epic-0b.md).
 - **1. References**: 2–3 guitar-only MP3s per role, plus what I like in each. Doesn't wait for 0a.

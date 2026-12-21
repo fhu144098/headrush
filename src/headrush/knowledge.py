@@ -182,8 +182,24 @@ def load_recipe(name: str) -> dict:
     return yaml.safe_load((RECIPES_DIR / f"{key}.yaml").read_text())
 
 
-def check_recipe(recipe: dict, block_meta: dict) -> list[str]:
-    """Problems that would stop `headrush try` (same encoder as the real write)."""
+def recipe_files(recipe: dict, block_meta: dict) -> list[str]:
+    """`block.param` of every file setting (NAM capture, IR) the recipe names."""
+    from .files import file_params
+
+    out = []
+    for step in recipe.get("chain", []):
+        props = (block_meta.get(step["block"]) or {}).get("properties", {})
+        out += [
+            f"{step['block']}.{k}"
+            for k in file_params(props) & set(step.get("settings") or {})
+        ]
+    return out
+
+
+def check_recipe(recipe: dict, block_meta: dict, files=None) -> list[str]:
+    """Problems that would stop `headrush try` (same encoder as the real write).
+    `files` (a files.PedalFiles) also checks that named captures/IRs are on the pedal;
+    without it, file settings are not checked."""
     from .encode import encode_settings
 
     problems = []
@@ -193,14 +209,18 @@ def check_recipe(recipe: dict, block_meta: dict) -> list[str]:
         if meta is None:
             problems.append(f"{block}: no schema in the catalogue (block name wrong?)")
             continue
-        _, errors = encode_settings(
-            step.get("settings") or {}, meta.get("properties", {})
-        )
+        props = meta.get("properties", {})
+        settings = step.get("settings") or {}
+        if files is not None:
+            settings, errors = files.resolve_settings(settings, props)
+            problems += [f"{block}.{e}" for e in errors]
+        _, errors = encode_settings(settings, props)
         problems += [f"{block}.{e}" for e in errors]
     return problems
 
 
-def format_recipe(name: str) -> str:
+def format_recipe(name: str, files=None) -> str:
+    """`files`: a files.PedalFiles to check named captures/IRs, or None (pedal offline)."""
     r = load_recipe(name)
     out = [f"# {r.get('title', r['name'])}  ({r['name']})"]
     for field in ("targets", "guitar", "tempo", "background"):
@@ -228,7 +248,10 @@ def format_recipe(name: str) -> str:
     out.append(
         f"\nSources: {', '.join(r.get('sources', []))}  (details: headrush block <name>)"
     )
-    problems = check_recipe(r, load_block_meta())
+    meta = load_block_meta()
+    problems = check_recipe(r, meta, files)
+    if files is None and (named := recipe_files(r, meta)):
+        out.append(f"Not checked (pedal not reachable): files in {', '.join(named)}")
     out.append(f"tested: {r.get('tested', False)}")
     for t in r.get("trials") or []:
         out.append(
@@ -318,5 +341,6 @@ __all__ = [
     "load_block_meta",
     "make_rating",
     "read_log",
+    "recipe_files",
     "recipe_names",
 ]

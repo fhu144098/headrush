@@ -1,0 +1,30 @@
+# Recipe: first draft for the Jazzmaster "Loop rhythm" role (Epic 0b proof, not a baseline yet)
+# Proves a NAM capture named in a recipe. The real baseline comes in Epic 3, from the guitar profile and references.
+
+name: jm-loop-rhythm-draft
+title: Jazzmaster loop rhythm, draft - Deluxe Reverb capture, small room
+targets: [clean rhythm under a loop, a placeholder until Epic 3]
+guitar: Jazzmaster (guitar 1), any pickup.
+
+chain:   # in signal order
+  - block: Neural Amp Modeler
+    why: >-
+      A capture of a real Fender Deluxe Reverb (TONE3000 tone 65227, model 385845 by sdatkinson, A2). The tone is tagged
+      amp-cab, so the cab is already in the capture: no Cab or IR block after it.
+    settings:
+      LoadedClone: Deluxe Reverb A2 sdatkinson
+      Input: 0 dB
+      Output: 0 dB
+      OutputMode: Raw
+
+  - block: Eleven Reverb
+    why: A little room so a dry loop doesn't sound boxed in; short enough not to blur the rhythm. (general)
+    settings:
+      Mode: Studio
+      Decay: 25 %
+      Pre-Delay: 20 ms
+      Mix: 12 %
+
+why_it_works: Draft only. It shows that a recipe can name a capture by file name and that `try` loads it.
+sources: []
+tested: false
