@@ -233,6 +233,10 @@ def main() -> None:
     s = sub.add_parser("card", help="write/refresh the tone card of the loaded rig")
     s.add_argument("guitar", help="e.g. jazzmaster (folder under knowledge/tones/)")
     s.add_argument("-w", "--words", help="the 'In my words' text")
+    s = sub.add_parser(
+        "refs", help="reference sounds per guitar (references/<guitar>/)"
+    )
+    s.add_argument("guitar", nargs="?", help="e.g. jazzmaster; omit to list guitars")
     s = sub.add_parser("log", help="show the rating log")
     s.add_argument("-n", type=int, default=20, help="last N entries")
     s.add_argument("-v", "--verbose", action="store_true", help="show block settings")
@@ -354,6 +358,26 @@ def main() -> None:
                             "ours" if r["ours"] else "    "
                         )
                         print(f"{mark} {r['name']:<24} {r['count']:>3} rigs")
+            case "refs":
+                from . import references
+
+                if a.guitar is None:
+                    for g in references.guitars():
+                        print(f"{g:<16} {len(references.listing(g))} sounds")
+                else:
+                    for r in references.listing(a.guitar):
+                        extra = ", ".join(
+                            x
+                            for x in (
+                                r["bpm"] and f"{r['bpm']} bpm",
+                                r["key"],
+                                r["seconds"] and f"{r['seconds']} s",
+                            )
+                            if x
+                        )
+                        print(f"{r['name']:<32} {extra:<28} {r['file']}")
+                        if r["notes"]:
+                            print(f"    {r['notes']}")
             case "card":
                 from . import cards, knowledge
                 from .catalogue import BLOCKS, RIGS, read_loaded_rig
