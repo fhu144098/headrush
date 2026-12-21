@@ -42,6 +42,9 @@ REST/WebSocket client and CLI, rig catalogue, decoder/encoder in real units, reb
 - One guitar first, to find the workflow.
 - By hand and in conversation first. A tool is built only if a named step in a later epic uses it; everything else goes to "Later".
 - One epic at a time, short DoDs, no long documents.
+- Baselines start from built-in amp models, which can be tuned (gain, EQ, bright, presence, master, separate cab and mic).
+  A NAM capture is one amp at one setting, with only input/output, a 3-band EQ and a gate: use one only when it sounds clearly
+  better than any built-in, and shape it with an EQ block after it (decided 2026-12-21, after hearing the Deluxe Reverb capture).
 - Claude Code on the computer next to the pedal. Logic lives in the Python library; CLI and a possible MCP server are thin
   front-ends, decided at the retrospective.
 
