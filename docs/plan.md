@@ -1,4 +1,4 @@
-# Plan: tones I love, per guitar and per practice role
+# Plan: tones I love, per guitar
 
 ## Why
 For each of my guitars, build a set of tones I love for how I practice, by pairing my ears with Claude's
@@ -12,7 +12,8 @@ Claude edited blind, and on taste because the target was a guess.
 2. **My taste**: found through references plus a questionnaire in natural words (A/B, feel tests: soft/hard, volume roll-back).
 3. **My learning**: a tone card per saved tone: in my words / what's in the chain / why each choice.
 
-Roles (headphones only), one baseline tone each: **Loop rhythm**, **Loop lead**, **Backing track** (Bluetooth, test with the track playing), **Scales**.
+Per guitar: a collection of reference sounds I like, and one tone per reference. No practice roles (dropped 2026-12-21:
+I'd rather collect sounds I like than fill fixed slots). I practice on headphones, looping or over backing tracks.
 
 Who does what: me = ears and taste; Claude = knowledge and hands; the USB recording = Claude's ears for objective problems.
 
@@ -27,13 +28,13 @@ REST/WebSocket client and CLI, rig catalogue, decoder/encoder in real units, reb
   Spec: [epic-0a.md](epic-0a.md).
 - **0b. Toolbox gaps**, **done 2026-12-21**: only tools a later step needs. Prove first: load a NAM capture (`LoadedClone`) and get Tone3000 captures
   onto the pedal. Then: test undo/restore on the pedal, list captures/IRs (`FileAccess.ls`), setlist per guitar,
-  footswitch/looper assignments (loop roles), tone card file. Spec: [epic-0b.md](epic-0b.md).
-- **1. References**: 2–3 guitar-only MP3s per role, plus what I like in each. Doesn't wait for 0a.
-  MP3s cut above ~16 kHz and are mixed: a direction, not an exact target.
+  footswitch/looper assignments, tone card file. Spec: [epic-0b.md](epic-0b.md).
+- **1. References**: guitar-only sounds I like, per guitar, in `references/<guitar>/` (WAVs from samplefocus.com; the display
+  name comes from the file name, see `refs`), plus optionally what I like in each (`notes.yaml`). They are mixed: a direction, not an exact target.
 - **2. Guitar profile**: dry recordings (silence, standard riff, soft/hard) → gate, input gain, pickup character.
-- **3. Baselines**: one tone per role. A quality check (gate chopping, mud, missing highs, level matching) compares each with
-  the role's references before I hear it.
-- **4. Practice tests**: use each role in real practice, tweak via the questionnaire, write tone cards, save the setlist.
+- **3. Baselines**: one tone per reference, rig named after it (`JM <display name>`, in setlist `G1 Jazzmaster`). A quality check
+  (gate chopping, mud, missing highs, level matching) compares each with its reference before I hear it.
+- **4. Practice tests**: use each tone in real practice, tweak via the questionnaire, write tone cards, save the setlist.
 - **5. Retrospective**: what worked / what hurt / what to automate → update this plan before guitar 2.
 
 **Order**: 0a and 1 in parallel → 0b → 2 → 3 → 4 → 5.

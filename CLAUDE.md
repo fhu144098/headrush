@@ -1,4 +1,4 @@
-# headrush — building tones per guitar and practice role on a HeadRush Prime pedal
+# headrush — building tones per guitar on a HeadRush Prime pedal
 
 Python (uv) client for the HeadRush Prime "Remote Editor" API at `http://headrushflexprime.local./`.
 The API is undocumented; everything here was reverse-engineered from the web UI bundle

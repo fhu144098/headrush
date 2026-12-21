@@ -43,6 +43,7 @@ pedal; built-in amp models are just as welcome) and hear it in a rig, trust
    `setlist add <rig>`, which only edits a setlist this tool created (agreed 2026-12-21) and saves the old JSON to
    `data/` first. Guitar 1 is the Jazzmaster: setlist `G1 Jazzmaster`, rigs `JM Loop Rhythm`, `JM Loop Lead`,
    `JM Backing`, `JM Scales`. The CLAUDE.md safety rule gets this one exception.
+   (Roles were dropped on 2026-12-21: new rigs are named after their reference sound, `JM <display name>`. `JM Loop Rhythm` stays as made.)
 4. **Tone card** (needed by Epic 4). `card` writes `knowledge/tones/<guitar>/<rig>.md`: in my words / chain (generated from
    the loaded rig) / why each choice. Plain Markdown, no template engine.
 
