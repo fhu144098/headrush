@@ -10,8 +10,11 @@ Verified by hand on 2026-12-21 unless marked "to check".
   - Reamp: for `record --reamp` and `latency`. Verified 2026-12-21: USB out 3/4 feeds the rig, and the pedal returns that
     signal on in 3/4 (7 samples ahead of the processed signal on in 1/2).
   - DAW: not used; what it does is to check.
-- USB sample rate: the pedal streams at 48 kHz (all takes so far); whether the pedal has a setting for it: to check.
-- USB Transfer (file mode) and USB audio at the same time: to check.
+- USB sample rate: set to 48 kHz on the pedal, and all takes so far are 48 kHz. The setting shows in red with "Offline";
+  not investigated, since recording and reamp work at 48 kHz.
+- USB Transfer (file mode) and USB audio at the same time: **no**. Checked 2026-12-21: turning on USB Transfer with USB
+  audio on shows "content can not be exported/imported when using headrush as a usb audio interface".
+  Not a problem in practice: the Remote Editor works over Wi-Fi. Turn USB audio off only to transfer files.
 - Whether ch 1/2 matches the headphones (Global EQ?): to check. The Bluetooth backing track is probably not on USB: to check.
 
 ## Device
