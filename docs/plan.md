@@ -32,6 +32,7 @@ REST/WebSocket client and CLI, rig catalogue, decoder/encoder in real units, reb
 - **1. References**, **done 2026-12-21** ([epic-1.md](epic-1.md)): guitar-only sounds I like, per guitar, in `references/<guitar>/` (WAVs from samplefocus.com; the display
   name comes from the file name, see `refs`), plus optionally what I like in each (`notes.yaml`). They are mixed: a direction, not an exact target.
 - **2. Guitar profile**: dry recordings (silence, standard riff, soft/hard) → gate, input gain, pickup character.
+  Spec: [epic-2.md](epic-2.md).
 - **3. Baselines**: one tone per reference, rig named after it (`JM <display name>`, in setlist `G1 Jazzmaster`). A quality check
   (gate chopping, mud, missing highs, level matching) compares each with its reference before I hear it.
 - **4. Practice tests**: use each tone in real practice, tweak via the questionnaire, write tone cards, save the setlist.

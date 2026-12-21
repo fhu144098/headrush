@@ -13,21 +13,29 @@ like, to pick the pickup per reference in Epic 3.
 - The rig's **In** settings (manual 4.4.2, "In"): Input Gain -60..+12 dB, Gate Thrsh -120..0 dB, Gate (release)
   1..3000 ms, Noise Filt -120..-60 dB. They can be **locked** as global input settings, or follow each rig.
   Not found in the API yet: the catalogue has a `Gate` block (Threshold, Release, FilterThreshhold) but no input gain.
+- The guitar: Harley Benton Jazzmaster DIY kit, probably P90s (hotter and more mids than Fender Jazzmaster pickups,
+  and they hum like single coils). I mostly play the neck pickup, volume full, tone about 3/10.
+- I practice in the living room; the nearest screen is a TV 2 m away.
 - The Jazzmaster references (Epic 1) are all dark and clean: nothing in this epic needs drive levels.
 
 ## Recordings (live, dry, 48 kHz, in the spot where I practice)
-Takes go in `takes/jazzmaster/profile/<name>/` (git-ignored). Volume and tone full up unless noted.
-Pickups: neck, both, bridge (lead circuit).
+Takes go in `takes/jazzmaster/profile/<name>/` (git-ignored). My usual knobs unless noted: volume 10, tone 3.
+Pickups: neck, both, bridge. Every pickup gets a silence and a riff take; the knob variations are on the neck
+only, since it's the one I play (all combinations would be 12 takes for little gain).
 
-| Take | Per pickup? | What I do | What it gives |
+| Take | Pickups | What I do | What it gives |
 |---|---|---|---|
-| `silence` | yes | 10 s plugged in, volume up, hands off the strings | noise floor, hum (50 Hz and harmonics) vs hiss |
-| `riff` | yes | the standard riff, normal strength | level, pickup character |
-| `soft`, `hard` | neck only | the standard riff, very soft then very hard | dynamic range, peak for input gain |
-| `rollback` | neck only | the standard riff with volume at about 6 | how the level and highs drop (Epic 4 feel test) |
+| `silence` | all 3 | 10 s plugged in, volume up, hands off the strings | noise floor, hum (50 Hz and harmonics) vs hiss |
+| `riff` | all 3 | the standard riff, normal strength | level, pickup character |
+| `soft`, `hard` | neck | the standard riff, very soft then very hard | dynamic range, peak for input gain |
+| `tone10` | neck | the standard riff with tone full up | what the tone knob takes away at 3 (it's a treble cut) |
+| `rollback` | neck | the standard riff with volume at about 6 | how the level and highs drop (Epic 4 feel test) |
 
-**Standard riff** (about 15 s, the same on every future guitar): 4 bars of strummed open chords, a short single-note
-line up the neck, then one chord left to ring out to silence. The ring-out is what tests the gate.
+**Standard riff** (about 20 s, the same on every future guitar), a ii-V-I-vi in C:
+1. Dm7, G7, Cmaj7, Am7, one bar each, strummed;
+2. a single-note line: two bars of notes played one at a time (no chords), e.g. a C major scale or the Cmaj7 arpeggio
+   (C E G B) climbing up the neck. It shows how each pickup handles picked notes and the higher strings;
+3. a last Cmaj7 left to ring until it's silent. The ring-out is what tests the gate.
 
 ## Build (thin, in the library; the CLI is a front-end)
 - `analyze <wav>...` prints, per file: peak and RMS, noise floor (quietest 10 % of 50 ms windows), hum share (50 Hz
@@ -52,4 +60,4 @@ line up the neck, then one chord left to ring out to silence. The ring-out is wh
 - One live take through the profile's In settings passes the check in step 4 and sounds fine to me.
 
 ## Out of scope
-Building tones (Epic 3), amp or capture choice, the rhythm circuit, tone-knob sweeps, other guitars.
+Building tones (Epic 3), amp or capture choice, full tone/volume sweeps on every pickup, other guitars.
