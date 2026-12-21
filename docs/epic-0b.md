@@ -1,6 +1,6 @@
 # Epic 0b: toolbox gaps
 
-**Status: ready 2026-12-21.** Pedal probes done (firmware 5.2). Part of the plan for guitar 1 (see [plan.md](plan.md)).
+**Status: done 2026-12-21.** Pedal probes done (firmware 5.2). Part of the plan for guitar 1 (see [plan.md](plan.md)).
 
 ## Goal
 Close only the gaps that a named step of Epics 2–4 needs: pick a NAM capture by name (TONE3000 or one already on the
@@ -54,3 +54,14 @@ pedal; built-in amp models are just as welcome) and hear it in a rig, trust
 ## Out of scope
 Looper setup (global, by hand), analysis and quality checks (Epic 3), footswitch/expression capture in `scan`/`rebuild`, MCP server, guitar 2,
 bulk capture downloads.
+
+## Result (2026-12-21)
+- `files nam|ir` walks subfolders (`ls(folder, 0)` lists folders). `capture search` works with only `query`/`page`/`pageSize`;
+  the reply sits under `result`. `capture get 385845` put `Deluxe Reverb A2 sdatkinson.nam` on the pedal; the same name again is refused.
+- `tweak "Neural Amp Modeler" "LoadedClone=Deluxe Reverb A2"` loaded it by bare name and read it back; recipe
+  `jm-loop-rhythm-draft` names it, `try` loaded it, and `record --reamp takes/check/dry.wav --out takes/0b-jm-draft` is clean (peak -12 dBFS).
+- `tweak`, `undo`, `restore` each passed on `ZZ Claude test`. Fixed on the way: `restore` now answers the save/discard dialog that
+  `loadRigConfirm` opens on a dirty rig; the `"__potential_double__"` placeholder of an unused capture slot equals `""`.
+- Setlist `G1 Jazzmaster` holds `JM Loop Rhythm` (saved with `save-as`); its card is `knowledge/tones/jazzmaster/JM Loop Rhythm.md`.
+- Found: `saveRigAs` in setlist mode also appends the rig to the loaded setlist. `ZZ Claude test` is in "Francois" because of it
+  (left for Francois to remove). The pedal is now in All Rigs mode.

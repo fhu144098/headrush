@@ -22,6 +22,8 @@ def writable(params: dict, meta: dict) -> dict:
         for k, v in params.items()
         if k in props
         and k not in _SKIP
+        and not k.startswith("FileMissing")  # status set by the pedal
+        and v != "__potential_double__"  # pedal placeholder, not a file
         and not props[k].get("readOnly")
         and not isinstance(v, (list, dict))
     }
@@ -97,7 +99,14 @@ def chain_ids(chain: dict) -> list[int]:
     return [chain.get(f"ModuleType{i}", 0) for i in range(1, SLOTS + 1)]
 
 
+# The pedal's "no file" values for an unused second capture slot: it reports
+# "__potential_double__" for a rig in memory and "" right after a reload.
+_NO_FILE = {"", "__potential_double__"}
+
+
 def same_value(want, got, schema: dict | None) -> bool:
+    if want in _NO_FILE and got in _NO_FILE:
+        return True
     if isinstance(want, float) and isinstance(got, (int, float)):
         if abs(want - got) <= 1e-4:
             return True

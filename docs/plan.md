@@ -25,7 +25,7 @@ REST/WebSocket client and CLI, rig catalogue, decoder/encoder in real units, reb
 - **0a. Recording setup (Linux)**, **done 2026-12-21**: 4-in/4-out USB audio at 48 kHz, record live ch 1–4, reamp a WAV, measure round-trip delay,
   list manual pedal steps. Done when one command records 10 s (dry + processed) and the same command can reamp that dry track.
   Spec: [epic-0a.md](epic-0a.md).
-- **0b. Toolbox gaps**: only tools a later step needs. Prove first: load a NAM capture (`LoadedClone`) and get Tone3000 captures
+- **0b. Toolbox gaps**, **done 2026-12-21**: only tools a later step needs. Prove first: load a NAM capture (`LoadedClone`) and get Tone3000 captures
   onto the pedal. Then: test undo/restore on the pedal, list captures/IRs (`FileAccess.ls`), setlist per guitar,
   footswitch/looper assignments (loop roles), tone card file. Spec: [epic-0b.md](epic-0b.md).
 - **1. References**: 2–3 guitar-only MP3s per role, plus what I like in each. Doesn't wait for 0a.
@@ -42,6 +42,9 @@ REST/WebSocket client and CLI, rig catalogue, decoder/encoder in real units, reb
 - One guitar first, to find the workflow.
 - By hand and in conversation first. A tool is built only if a named step in a later epic uses it; everything else goes to "Later".
 - One epic at a time, short DoDs, no long documents.
+- Baselines start from built-in amp models, which can be tuned (gain, EQ, bright, presence, master, separate cab and mic).
+  A NAM capture is one amp at one setting, with only input/output, a 3-band EQ and a gate: use one only when it sounds clearly
+  better than any built-in, and shape it with an EQ block after it (decided 2026-12-21, after hearing the Deluxe Reverb capture).
 - Claude Code on the computer next to the pedal. Logic lives in the Python library; CLI and a possible MCP server are thin
   front-ends, decided at the retrospective.
 
