@@ -5,6 +5,9 @@ Verified by hand on 2026-12-21 unless marked "to check".
 ## Pedal
 - Turn on **USB audio** in the pedal's Global Settings first; the device doesn't appear without it.
 - Reamp mode: to check (where it is, and whether the API can switch it).
+- USB sample rate on the pedal: to check that it is set to 48 kHz.
+- USB Transfer (file mode) and USB audio at the same time: to check.
+- Whether ch 1/2 matches the headphones (Global EQ?): to check. The Bluetooth backing track is probably not on USB: to check.
 
 ## Device
 - ALSA: `hw:CARD=Prime`, USB ID `0763:401f`. Find it by name, not by card number (numbers change between boots).
