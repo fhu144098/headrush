@@ -9,8 +9,11 @@ The recording is Claude's ears for objective problems (gate chopping, mud, missi
 ## Build (thin, in the Python library; CLI is a front-end)
 - `record --seconds 10 --out take/`: writes `processed.wav` (ch 1/2) and `dry.wav` (ch 3/4), 48 kHz, 24-bit.
 - `record --reamp take/dry.wav --out take2/`: the same command plays the dry track into the rig (Reamp mode) and records
-  the processed result, aligned using the measured round-trip delay.
-- `latency`: plays a click through the pedal, measures the round-trip delay and saves it to config.
+  the processed result, aligned on the round-trip delay measured in that run (from the dry signal the pedal returns on
+  in 3/4 in Reamp mode).
+- `latency`: plays clicks through the pedal and shows the round-trip delay per click (diagnostic; saves it to config).
+- Changed 2026-12-21: the delay varies by up to 2 ms between runs under PipeWire, so a delay saved once can't align
+  within 1 ms; each reamp measures its own (setup-linux.md, "Round-trip delay").
 - Libraries: `sounddevice` plus `soundfile`. Find the device by name (`Prime`), never by index.
 - Open the device as S24_3LE at 48 kHz (32-bit is refused), or let PortAudio convert; check which works first.
 
@@ -23,7 +26,7 @@ The recording is Claude's ears for objective problems (gate chopping, mud, missi
 
 ## Done when
 - One record and one reamp of the same take, both WAVs clean (no clipping, no dropouts).
-- The delay is measured and the reamped file lines up with the original within 1 ms.
+- The delay is measured and the reamped file lines up with the original within 1 ms (`record --reamp` prints the lag).
 - `docs/setup-linux.md` lists the manual pedal steps (USB mode, sample rate, Reamp mode, USB Transfer answer).
 
 ## Out of scope

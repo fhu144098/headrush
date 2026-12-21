@@ -11,6 +11,8 @@ The API is undocumented; everything here was reverse-engineered from the web UI 
 - Session (writes to the pedal; each one asks `[y/N]` on a TTY, refuses without `--yes` when not on a TTY):
   `snapshot | session [--end] | try <recipe> [--dry-run] | tweak <block> Param=value... | undo [--force] | restore [--reload|--rebuild] [--force] | save-as <new name>`.
   `try --dry-run` only reads. Claude: always run it first, show the plan, and get the user's OK before `--yes`.
+- Audio (pedal USB mode Live for `record`, Reamp for the last two; playback asks `[y/N]`):
+  `record --seconds 10 --out <take>/ | record --reamp <take>/dry.wav --out <take2>/ | latency`
 - `uv run ruff check src && uv run ruff format src` (strict rules: no blind `except` without `# noqa: BLE001`, use `datetime.UTC`)
 
 ## Code map
@@ -26,6 +28,11 @@ The API is undocumented; everything here was reverse-engineered from the web UI 
   `try` replaces the chain with the recipe's blocks (serial), resets each block to its schema defaults, then applies the settings and reads them back.
   `restore` reloads the rig when the snapshot was clean (this also restores footswitch assignments) and rebuilds it otherwise
 - `src/headrush/knowledge.py`: block reference, recipes (with schema check of settings), rating log
+- `src/headrush/audio.py`: USB audio (Epic 0a). Finds the device by name via PipeWire's JACK interface; `record()` writes
+  `processed.wav` (in 1/2), `dry.wav` (in 3/4) and `take.json` (levels, clipping, dropouts); `reamp()` plays a dry track on
+  USB out 3/4, finds it in the in 3/4 return to get this run's delay, and trims by it; `measure_latency()` is a diagnostic.
+  Needs the WirePlumber `clock.name` rule (docs/setup-linux.md), or the delay drifts within a take. `unity_reamp_volume()`
+  holds USB out 3/4 at 0 dB during a run (the desktop volume of the pedal output is a hardware volume)
 - `knowledge/blocks.yaml`: hand-written reference for the 101 catalogued block types. `inspired_by` is copied verbatim from the
   official headrushfx.com Models tab and left blank when no source names it. Sweet spots marked `(general)` are unsourced judgement.
 - `knowledge/recipes/*.yaml`: style recipes in real units (funk-clean, pop-chorus, electro-filter). Quote ratios like `"6:1"`: YAML 1.1 reads 6:1 as 361

@@ -6,7 +6,9 @@ import argparse
 import asyncio
 import json
 import sys
+from pathlib import Path
 
+from .audio import AudioError
 from .client import DEFAULT_HOST, HeadRush, NotPaired
 from .session import Aborted, SessionError
 
@@ -61,6 +63,28 @@ def _report(res: dict) -> None:
     if res.get("others"):
         print(f"Other differences from the target ({len(res['others'])}):")
         print("  " + "\n  ".join(res["others"][:20]))
+
+
+def _confirm_play(yes: bool, what: str) -> bool:
+    print(what)
+    if yes:
+        return True
+    if not sys.stdin.isatty():
+        print("Not a terminal: re-run with --yes to play.")
+        return False
+    return input("Play into the pedal? [y/N] ").strip().lower() in ("y", "yes")
+
+
+def _report_audio(res: dict) -> None:
+    for line in res.get("warnings", []):
+        print(f"Note: {line}")
+    if res.get("leak"):
+        print(f"Warning: {res['leak']}")
+    if res.get("problems"):
+        print("NOT CLEAN:")
+        print("  " + "\n  ".join(res["problems"]))
+    else:
+        print("Clean: no clipping, no dropouts.")
 
 
 def _show_session(s) -> None:
@@ -154,6 +178,24 @@ def main() -> None:
     s = sub.add_parser("log", help="show the rating log")
     s.add_argument("-n", type=int, default=20, help="last N entries")
     s.add_argument("-v", "--verbose", action="store_true", help="show block settings")
+    s = sub.add_parser(
+        "record", help="record a live take (or reamp a dry track with --reamp)"
+    )
+    s.add_argument("--seconds", type=float, default=10.0)
+    s.add_argument("--out", required=True, type=Path, help="take folder")
+    s.add_argument(
+        "--reamp", type=Path, metavar="DRY_WAV", help="play this into the rig"
+    )
+    s.add_argument("-y", "--yes", action="store_true", help="don't ask before playing")
+    s = sub.add_parser(
+        "latency",
+        help="check the USB round-trip delay (Reamp mode): clicks, per-click delays",
+    )
+    s.add_argument("--clicks", type=int, default=10)
+    s.add_argument(
+        "--keep", type=Path, help="also write the raw capture to this folder"
+    )
+    s.add_argument("-y", "--yes", action="store_true", help="don't ask before playing")
     a = p.parse_args()
 
     hr = HeadRush(a.host)
@@ -190,8 +232,6 @@ def main() -> None:
             case "watch":
                 asyncio.run(_watch(hr, a.filter))
             case "scan":
-                from pathlib import Path
-
                 from .catalogue import scan
 
                 scan(hr, Path(a.out))
@@ -294,6 +334,58 @@ def main() -> None:
                 from . import knowledge
 
                 print(knowledge.format_log(knowledge.read_log()[-a.n :], a.verbose))
+            case "record":
+                from . import audio
+
+                if a.reamp:
+                    if not _confirm_play(
+                        a.yes, f"Reamp: play {a.reamp} on USB out {audio.REAMP_OUT}."
+                    ):
+                        return
+                    res = audio.reamp(a.reamp, a.out)
+                else:
+                    print(f"Recording {a.seconds:g} s... play now.", flush=True)
+                    res = audio.record(a.seconds, a.out)
+                info = res["info"]
+                print(f"wrote {res['out']}/processed.wav, dry.wav, take.json")
+                if "delay_samples" in info:
+                    print(
+                        f"  round trip this run: {info['delay_samples']} samples"
+                        f" = {info['delay_samples'] * 1000 / audio.SR:.2f} ms"
+                    )
+                print(f"  processed peak {info['processed']['peak_db']} dBFS")
+                if "dry" in info:
+                    print(f"  dry       peak {info['dry']['peak_db']} dBFS")
+                if "lag_vs_original_ms" in info:
+                    print(
+                        f"  lag vs the original processed.wav: {info['lag_vs_original_ms']} ms"
+                    )
+                _report_audio(res)
+            case "latency":
+                from . import audio
+
+                if not _confirm_play(
+                    a.yes,
+                    f"Play {a.clicks} clicks (-6 dBFS) on USB out {audio.REAMP_OUT}."
+                    " Needs Reamp mode on and a clean rig (no gate, delay or reverb).",
+                ):
+                    return
+                res = audio.measure_latency(a.clicks, keep=a.keep)
+                lat = res["latency"]
+                print(
+                    f"round trip: {lat['samples']} samples = {lat['ms']} ms"
+                    f" (spread {lat['spread_samples']} samples)"
+                )
+                print(f"  per click, in 1/2: {lat['per_click']}")
+                print(f"  per click, in 3/4: {lat['per_click_dry']}")
+                if lat["dry_samples"] is not None:
+                    print(
+                        f"  the click also comes back on in 3/4: {lat['dry_samples']} samples"
+                    )
+                print(f"saved to {audio.CONFIG_FILE}" if res["saved"] else "not saved")
+                _report_audio(res)
+    except AudioError as e:
+        sys.exit(str(e))
     except KeyError as e:
         sys.exit(str(e).strip("\"'"))
     except Aborted as e:
