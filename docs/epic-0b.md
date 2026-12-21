@@ -1,37 +1,44 @@
 # Epic 0b: toolbox gaps
 
-**Status: draft 2026-12-21**, waiting on the pedal checks below. Part of the plan for guitar 1 (see [plan.md](plan.md)).
+**Status: draft 2026-12-21.** Pedal probe done (firmware 5.2); the `Tone3000` argument check is still open. Part of the plan for guitar 1 (see [plan.md](plan.md)).
 
 ## Goal
-Close only the gaps that a named step of Epics 2–4 needs: pick a NAM capture by name and hear it in a rig, trust
+Close only the gaps that a named step of Epics 2–4 needs: pick a NAM capture by name (TONE3000 or one already on the
+pedal; built-in amp models are just as welcome) and hear it in a rig, trust
 `tweak`/`undo`/`restore` on the real pedal, and keep the results in one setlist per guitar with a tone card per tone.
 
-## What we know already (from `data/catalogue.json`, no pedal needed)
+## What we know already
 - NAM is a block, `Neural Amp Modeler`. `LoadedClone` is a file path string (`fileType` 9, `startPath`
   `"Neural Amp Modeler"`), e.g. `Neural Amp Modeler/Tone 3000/AC30-6 TB Brl 3.nam` in the factory rigs #HR 03–10.
   It also has `Input`/`Output` (dB), `OutputMode` (Raw/Calibrated/Normalize), `Gate`, `EQ`, `LightMode` (Full/Lite).
 - Other file pickers: IR `IR` (`fileType` 2, `"Impulse Responses"`), Amp Clone (7, `"Amp Clones"`), SuperClone (8, `"SuperClones"`), rigs (4).
 - `encode` passes strings through, so `tweak "Neural Amp Modeler" LoadedClone=<path>` may already work. Not tried.
-- TONE3000 tones are searched and downloaded on the pedal's touchscreen over Wi-Fi (firmware 5.1+), no computer needed.
-  The API has a `Tone3000` object; its methods are not known yet.
-- The pedal already has a setlist "Francois" (3 rigs) and the factory "01 GUITAR".
+- Probe 2026-12-21 (firmware 5.2, signed in to TONE3000):
+  - Captures downloaded on the touchscreen land in `Neural Amp Modeler/Tone 3000/` (e.g. `Fortin_TS9_1.nam`), next to
+    the factory ones; 8 files there. `ls("Neural Amp Modeler", 9)` and `ls("Impulse Responses", 2)` return `[]`:
+    `ls` lists files only, not folders, and IRs (if any) sit in a subfolder or there are none.
+  - `/Evil/API/Tone3000` has `isLoggedIn`, `searchInProgress`, and methods `searchTones(str)`, `fetchModels(str)`,
+    `downloadModelToDevice(int, str, str)`, `downloadModelForDemo(int, str, str)`, `startDemo(str)`/`stopDemo()`, plus login
+    methods. Search and download from the API look possible; the argument meanings are not known yet.
+- Looper: global, long press on footswitch 2, nothing changes per rig. Nothing to build.
+- The pedal already has a setlist "Francois" (3 rigs, left alone) and the factory "01 GUITAR".
 
 ## Build, in this order (thin, in the library; CLI is a front-end)
 1. **Prove NAM first** (needed by Epic 3, baselines: choose an amp capture per role).
-   - By hand: download one TONE3000 capture on the touchscreen; find where the file lands with `FileAccess.ls`.
    - `files nam|ir [filter]`: list captures/IRs on the pedal (`FileAccess.ls`). Recipes may name a capture;
      the recipe check refuses a file that isn't on the pedal.
    - Load it into a session rig with `try`/`tweak`, read it back, and record a reamp take to hear it.
-   - Look at the `Tone3000` object: if search/download works from the API, add `capture search|get`. If not, Claude
-     proposes names and Francois downloads them on the touchscreen (by hand is fine).
+   - `Tone3000`: find the arguments of `searchTones`/`downloadModelToDevice` (web UI bundle, then one search); if they work,
+     add `capture search <words>` and `capture get <id>` (download only adds a file). If not, Claude proposes names and
+     Francois downloads them on the touchscreen.
 2. **`tweak`/`undo`/`restore` on the pedal** (needed by Epics 3–4: tune a baseline, back out a change). Run each once on a
-   snapshot of a scratch rig; fix what breaks; move them out of "Known gaps".
+   snapshot of a new scratch rig `ZZ Claude test` (made with `save-as`); fix what breaks; move them out of "Known gaps".
 3. **Setlist per guitar** (needed by Epic 4: save the setlist). `setlist new <name>` (fresh id, name must be free) and
-   `setlist add <rig>`, which only edits a setlist this tool created. Naming: see Questions.
+   `setlist add <rig>`, which only edits a setlist this tool created (agreed 2026-12-21) and saves the old JSON to
+   `data/` first. Guitar 1 is the Jazzmaster: setlist `G1 Jazzmaster`, rigs `JM Loop Rhythm`, `JM Loop Lead`,
+   `JM Backing`, `JM Scales`. The CLAUDE.md safety rule gets this one exception.
 4. **Tone card** (needed by Epic 4). `card` writes `knowledge/tones/<guitar>/<rig>.md`: in my words / chain (generated from
    the loaded rig) / why each choice. Plain Markdown, no template engine.
-5. **Looper for the loop roles** (needed by Epic 4: Loop rhythm/lead): only if the looper needs per-rig setup that the
-   API can do. Otherwise note the manual steps in a doc.
 
 ## Done when
 - A capture chosen by name is loaded via the API into a session rig, read back, and heard in a reamp take.
@@ -39,8 +46,5 @@ Close only the gaps that a named step of Epics 2–4 needs: pick a NAM capture b
 - A setlist for guitar 1 exists, holding one rig saved with `save-as`, with its tone card in the repo.
 
 ## Out of scope
-Analysis and quality checks (Epic 3), footswitch/expression capture in `scan`/`rebuild`, MCP server, guitar 2,
+Looper setup (global, by hand), analysis and quality checks (Epic 3), footswitch/expression capture in `scan`/`rebuild`, MCP server, guitar 2,
 bulk capture downloads.
-
-## Questions (to answer before building)
-See the project thread; answers go here.
